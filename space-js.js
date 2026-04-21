@@ -1,17 +1,21 @@
 // ═══════════════════════════════════════════════════════════════
-//  🚀  DEEP SPACE — VS Code Custom JS Override  v2
-//  Changes from v1:
-//    - Removed cursor glow (caused lag)
-//    - Removed excessive animations
-//    - Google Font injection for UI labels
-//    - Starfield + shooting stars kept (user liked these)
-//    - Click ripple kept (subtle)
-//    - Command palette blur kept
+//  🚀  DEEP SPACE — VS Code Custom JS  v3
+//
+//  What's here:
+//    1. Title class on workbench (for app-specific CSS targeting)
+//    2. Space Grotesk font injection (link tag, survives VS Code CSP)
+//    3. Starfield canvas — layered parallax stars with twinkling
+//    4. Shooting stars — random timed streaks across the top
+//    5. Command palette blur overlay
+//
+//  Removed vs v1/v2:
+//    - Click ripple effect (caused lag)
+//    - Cursor glow (caused lag)
 // ═══════════════════════════════════════════════════════════════
 
 
 // ─────────────────────────────────────────────────────────────
-// 1. TITLE CLASS — sets window title as a CSS class on workbench
+// 1. TITLE CLASS
 // ─────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', function setTitleAttr() {
   if (document.title)
@@ -22,302 +26,256 @@ document.addEventListener('DOMContentLoaded', function setTitleAttr() {
 
 
 // ─────────────────────────────────────────────────────────────
-// 2. GOOGLE FONT INJECTION — Space Grotesk for UI labels
-//    Falls back gracefully if CSP blocks external fonts
+// 2. FONT INJECTION — injects Space Grotesk via <link> tag.
+//    Works even when CSS @import is blocked by VS Code's CSP.
 // ─────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', function () {
-  try {
-    const link = document.createElement('link');
-    link.rel  = 'stylesheet';
-    link.href = 'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&display=swap';
-    document.head.appendChild(link);
-  } catch (e) {
-    console.log('[Space Theme] Google Font could not load — using system fallback');
-  }
+  if (document.querySelector('#space-grotesk-font')) return;
+  const link  = document.createElement('link');
+  link.id     = 'space-grotesk-font';
+  link.rel    = 'stylesheet';
+  link.href   = 'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&display=swap';
+  document.head.appendChild(link);
 });
 
 
 // ─────────────────────────────────────────────────────────────
 // 3. STARFIELD CANVAS
-//    - 4 parallax layers of stars
-//    - Twinkling via sine-wave opacity
-//    - Glow halos on larger stars
-//    - Faint nebula blob overlays
-//    - Stars drift slowly across the screen
+//    Renders onto a <canvas> prepended to .monaco-workbench.
+//    Four parallax star layers with sine-wave twinkling,
+//    radial glow halos on larger stars, and slow drift.
+//    Faint nebula blob overlays at fixed positions.
 // ─────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', function () {
 
-  // Poll until the workbench is available
-  const waitForWB = setInterval(() => {
+  const LAYERS = [
+    { count: 210, minSz: 0.3, maxSz: 0.9,  minOp: 0.18, maxOp: 0.55, col: '#ffffff', drift: 0.03 },
+    { count:  95, minSz: 0.6, maxSz: 1.4,  minOp: 0.28, maxOp: 0.70, col: '#ddc8ff', drift: 0.06 },
+    { count:  45, minSz: 1.0, maxSz: 2.0,  minOp: 0.38, maxOp: 0.88, col: '#c77dff', drift: 0.11 },
+    { count:  18, minSz: 1.5, maxSz: 2.8,  minOp: 0.50, maxOp: 1.00, col: '#a8c8ff', drift: 0.17 },
+  ];
+
+  // Fixed nebula blobs — painted every frame, no animation
+  const BLOBS = [
+    { cx: 0.12, cy: 0.20, rx: 0.22, ry: 0.17, c: 'rgba(85,10,175,0.07)'  },
+    { cx: 0.80, cy: 0.70, rx: 0.28, ry: 0.22, c: 'rgba(110,35,195,0.06)' },
+    { cx: 0.55, cy: 0.10, rx: 0.18, ry: 0.13, c: 'rgba(200,40,245,0.04)' },
+    { cx: 0.25, cy: 0.88, rx: 0.20, ry: 0.15, c: 'rgba(65,12,145,0.07)'  },
+  ];
+
+  let stars = [], W = 0, H = 0;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+
+  function mkStar(l) {
+    return {
+      x: rnd(0, W), y: rnd(0, H),
+      sz:   rnd(l.minSz, l.maxSz),
+      op:   rnd(l.minOp, l.maxOp),
+      ph:   rnd(0, Math.PI * 2),
+      spd:  rnd(0.3, 1.5),
+      dx:   rnd(-l.drift, l.drift),
+      dy:   rnd(-l.drift * 0.28, l.drift * 0.28),
+      col:  l.col,
+    };
+  }
+
+  function build() {
+    stars = [];
+    LAYERS.forEach(l => { for (let i = 0; i < l.count; i++) stars.push(mkStar(l)); });
+  }
+
+  function resize() {
+    canvas.width  = W = window.innerWidth;
+    canvas.height = H = window.innerHeight;
+    build();
+  }
+
+  // Wait until workbench is in the DOM
+  const waitWB = setInterval(() => {
     const wb = document.querySelector('.monaco-workbench');
     if (!wb) return;
-    clearInterval(waitForWB);
-    initStarfield(wb);
-  }, 200);
+    clearInterval(waitWB);
 
-  function initStarfield(workbench) {
     const canvas = document.createElement('canvas');
-    canvas.id = 'space-starfield';
-    workbench.prepend(canvas);
-
+    canvas.id    = 'space-starfield';
+    wb.prepend(canvas);
     const ctx = canvas.getContext('2d');
 
-    // Star layer config
-    const LAYERS = [
-      { count: 200, minSize: 0.3, maxSize: 0.9,  minOp: 0.2, maxOp: 0.6,  color: '#ffffff', drift: 0.04  },
-      { count:  90, minSize: 0.7, maxSize: 1.5,  minOp: 0.3, maxOp: 0.75, color: '#ddc8ff', drift: 0.07  },
-      { count:  40, minSize: 1.1, maxSize: 2.0,  minOp: 0.4, maxOp: 0.9,  color: '#c77dff', drift: 0.12  },
-      { count:  15, minSize: 1.6, maxSize: 2.8,  minOp: 0.5, maxOp: 1.0,  color: '#a8c8ff', drift: 0.18  },
-    ];
-
-    // Static nebula blobs (drawn each frame but don't animate independently)
-    const BLOBS = [
-      { cx: 0.14, cy: 0.22, rx: 0.20, ry: 0.16, color: 'rgba(80,12,160,0.055)'  },
-      { cx: 0.78, cy: 0.68, rx: 0.26, ry: 0.20, color: 'rgba(100,40,180,0.045)' },
-      { cx: 0.52, cy: 0.15, rx: 0.16, ry: 0.12, color: 'rgba(190,30,220,0.035)' },
-      { cx: 0.28, cy: 0.82, rx: 0.18, ry: 0.14, color: 'rgba(60,10,130,0.060)'  },
-    ];
-
-    let stars = [];
-    let W = 0, H = 0;
-
-    function rand(a, b) { return a + Math.random() * (b - a); }
-
-    function makeStar(layer) {
-      return {
-        x:      rand(0, W),
-        y:      rand(0, H),
-        size:   rand(layer.minSize, layer.maxSize),
-        baseOp: rand(layer.minOp, layer.maxOp),
-        phase:  rand(0, Math.PI * 2),
-        speed:  rand(0.3, 1.4),   // twinkle speed
-        dx:     rand(-layer.drift, layer.drift),
-        dy:     rand(-layer.drift * 0.3, layer.drift * 0.3),
-        color:  layer.color,
-      };
-    }
-
-    function buildStars() {
-      stars = [];
-      LAYERS.forEach(layer => {
-        for (let i = 0; i < layer.count; i++) stars.push(makeStar(layer));
-      });
-    }
-
-    function resize() {
-      W = canvas.width  = window.innerWidth;
-      H = canvas.height = window.innerHeight;
-      buildStars();
-    }
-
-    window.addEventListener('resize', resize);
+    window.addEventListener('resize', resize.bind(null, canvas));
     resize();
 
     let t = 0;
 
-    function drawFrame() {
+    (function frame() {
       ctx.clearRect(0, 0, W, H);
       t += 0.006;
 
       // Nebula blobs
       BLOBS.forEach(b => {
-        const gx = b.cx * W;
-        const gy = b.cy * H;
-        const rw = b.rx * W;
-        const rh = b.ry * H;
+        const gx = b.cx * W, gy = b.cy * H, rw = b.rx * W;
         const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, rw);
-        g.addColorStop(0, b.color);
+        g.addColorStop(0, b.c);
         g.addColorStop(1, 'transparent');
         ctx.save();
-        ctx.scale(1, rh / rw);
+        ctx.scale(1, (b.ry * H) / rw);
         ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.arc(gx, gy * (rw / rh), rw, 0, Math.PI * 2);
+        ctx.arc(gx, gy * (rw / (b.ry * H)), rw, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       });
 
       // Stars
       stars.forEach(s => {
-        const twinkle = 0.5 + 0.5 * Math.sin(t * s.speed + s.phase);
-        const op = s.baseOp * (0.25 + 0.75 * twinkle);
+        const tw = 0.5 + 0.5 * Math.sin(t * s.spd + s.ph);
+        const op = s.op * (0.25 + 0.75 * tw);
 
-        // Outer glow for larger stars
-        if (s.size > 1.2) {
-          const glow = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.size * 3.5);
-          glow.addColorStop(0, s.color.replace(')', `, ${op * 0.6})`).replace('rgb', 'rgba'));
-          glow.addColorStop(1, 'transparent');
+        // Glow halo for larger stars
+        if (s.sz > 1.1) {
+          const gr = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.sz * 3.8);
+          gr.addColorStop(0, `rgba(${hexToRgb(s.col)},${(op * 0.55).toFixed(2)})`);
+          gr.addColorStop(1, 'transparent');
           ctx.save();
-          ctx.globalAlpha = 1;
-          ctx.fillStyle = glow;
+          ctx.fillStyle = gr;
           ctx.beginPath();
-          ctx.arc(s.x, s.y, s.size * 3.5, 0, Math.PI * 2);
+          ctx.arc(s.x, s.y, s.sz * 3.8, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
         }
 
-        // Star core
+        // Core dot
         ctx.save();
         ctx.globalAlpha = op;
-        ctx.fillStyle = s.color;
+        ctx.fillStyle = s.col;
         ctx.beginPath();
-        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        ctx.arc(s.x, s.y, s.sz, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
         // Drift
-        s.x += s.dx;
-        s.y += s.dy;
-        if (s.x > W + 5) s.x = -5;
-        if (s.x < -5)    s.x = W + 5;
-        if (s.y > H + 5) s.y = -5;
-        if (s.y < -5)    s.y = H + 5;
+        s.x += s.dx;  s.y += s.dy;
+        if (s.x >  W + 5) s.x = -5;
+        if (s.x < -5)     s.x =  W + 5;
+        if (s.y >  H + 5) s.y = -5;
+        if (s.y < -5)     s.y =  H + 5;
       });
 
-      requestAnimationFrame(drawFrame);
-    }
+      requestAnimationFrame(frame);
+    })();
+  }, 200);
 
-    drawFrame();
+  // Hex → "r,g,b" string for rgba()
+  function hexToRgb(hex) {
+    const r = parseInt(hex.slice(1,3),16);
+    const g = parseInt(hex.slice(3,5),16);
+    const b = parseInt(hex.slice(5,7),16);
+    return `${r},${g},${b}`;
   }
 });
 
 
 // ─────────────────────────────────────────────────────────────
-// 4. SHOOTING STARS — random interval streaks
+// 4. SHOOTING STARS
+//    Spawns a .space-shooting-star div at a random position
+//    in the upper portion of the screen every 6–18 seconds.
 // ─────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', function () {
 
-  function spawnStar() {
+  function spawn() {
     const wb = document.querySelector('.monaco-workbench');
-    if (!wb) return scheduleNext();
+    if (!wb) return schedule();
 
-    const el    = document.createElement('div');
-    el.className = 'space-shooting-star';
-
-    const angle = 20 + Math.random() * 22;           // degrees (downward diagonal)
-    const startX = Math.random() * window.innerWidth  * 0.75;
-    const startY = Math.random() * window.innerHeight * 0.45;
-
-    el.style.left      = startX + 'px';
-    el.style.top       = startY + 'px';
-    el.style.setProperty('--angle', angle + 'deg');
+    const el        = document.createElement('div');
+    el.className    = 'space-shooting-star';
+    const angle     = 18 + Math.random() * 24;     // shallow diagonal
+    el.style.left   = (Math.random() * window.innerWidth  * 0.72) + 'px';
+    el.style.top    = (Math.random() * window.innerHeight * 0.42) + 'px';
     el.style.transform = `rotate(${angle}deg)`;
 
     wb.appendChild(el);
     el.addEventListener('animationend', () => el.remove());
-
-    scheduleNext();
+    schedule();
   }
 
-  function scheduleNext() {
-    setTimeout(spawnStar, 5000 + Math.random() * 13000);
+  function schedule() {
+    setTimeout(spawn, 6000 + Math.random() * 12000);
   }
 
   // Wait for workbench, then start
   const wait = setInterval(() => {
     if (document.querySelector('.monaco-workbench')) {
       clearInterval(wait);
-      setTimeout(spawnStar, 3000);
+      setTimeout(spawn, 3500);
     }
   }, 300);
 });
 
 
 // ─────────────────────────────────────────────────────────────
-// 5. CLICK RIPPLE — subtle cosmic burst on click
-// ─────────────────────────────────────────────────────────────
-document.addEventListener('DOMContentLoaded', function () {
-  document.addEventListener('click', function (e) {
-    const wb = document.querySelector('.monaco-workbench');
-    if (!wb) return;
-
-    const ripple       = document.createElement('div');
-    ripple.className   = 'space-ripple';
-    ripple.style.left  = e.clientX + 'px';
-    ripple.style.top   = e.clientY + 'px';
-    wb.appendChild(ripple);
-    ripple.addEventListener('animationend', () => ripple.remove());
-  }, true);
-});
-
-
-// ─────────────────────────────────────────────────────────────
-// 6. COMMAND PALETTE BLUR OVERLAY
+// 5. COMMAND PALETTE BLUR OVERLAY
+//    Adds a dark semi-transparent overlay behind the palette.
 // ─────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', function () {
 
-  const PALETTE_SEL  = '.quick-input-widget';
-  const BLUR_ID      = 'command-blur';
-  const WB_SEL       = '.monaco-workbench';
-  const FADE_MS      = 160;
+  const SEL_PALETTE = '.quick-input-widget';
+  const BLUR_ID     = 'space-cmd-blur';
+  const SEL_WB      = '.monaco-workbench';
+  const FADE        = 160;
 
-  let paletteEl = null;
-  let observer  = null;
+  let palette  = null;
+  let observer = null;
 
-  function addBlur() {
-    const wb = document.querySelector(WB_SEL);
+  function show() {
+    const wb = document.querySelector(SEL_WB);
     if (!wb) return;
-
     document.getElementById(BLUR_ID)?.remove();
 
     const overlay = document.createElement('div');
-    overlay.id = BLUR_ID;
-
+    overlay.id    = BLUR_ID;
     Object.assign(overlay.style, {
-      position:        'fixed',
-      inset:           '0',
-      zIndex:          '98',
-      background:      'rgba(2, 0, 8, 0.38)',
-      transition:      `opacity ${FADE_MS}ms ease-out`,
-      opacity:         '0',
-      pointerEvents:   'auto',
+      position:       'fixed',
+      inset:          '0',
+      zIndex:         '98',
+      background:     'rgba(2, 0, 8, 0.42)',
+      transition:     `opacity ${FADE}ms ease-out`,
+      opacity:        '0',
+      pointerEvents:  'auto',
     });
-
-    overlay.addEventListener('click', removeBlur);
+    overlay.addEventListener('click', hide);
     wb.appendChild(overlay);
-
-    // Double rAF for reliable fade-in across browsers
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      overlay.style.opacity = '1';
-    }));
+    requestAnimationFrame(() => requestAnimationFrame(() => { overlay.style.opacity = '1'; }));
   }
 
-  function removeBlur() {
+  function hide() {
     const el = document.getElementById(BLUR_ID);
     if (!el) return;
     el.style.opacity = '0';
-    setTimeout(() => el.remove(), FADE_MS);
+    setTimeout(() => el.remove(), FADE);
   }
 
-  function setupObserver() {
-    if (!paletteEl || observer) return;
-
-    observer = new MutationObserver(mutations => {
-      for (const m of mutations) {
-        if (m.type !== 'attributes' || m.attributeName !== 'style') continue;
-        const visible = window.getComputedStyle(paletteEl).display !== 'none';
-        if (visible) addBlur(); else removeBlur();
+  function watch() {
+    if (!palette || observer) return;
+    observer = new MutationObserver(muts => {
+      for (const m of muts) {
+        if (m.attributeName !== 'style') continue;
+        window.getComputedStyle(palette).display !== 'none' ? show() : hide();
       }
     });
-
-    observer.observe(paletteEl, { attributes: true, attributeFilter: ['style'] });
+    observer.observe(palette, { attributes: true, attributeFilter: ['style'] });
   }
 
-  // Poll until palette element exists
   const findPalette = setInterval(() => {
-    paletteEl = document.querySelector(PALETTE_SEL);
-    if (!paletteEl) return;
+    palette = document.querySelector(SEL_PALETTE);
+    if (!palette) return;
     clearInterval(findPalette);
-
-    if (window.getComputedStyle(paletteEl).display !== 'none') addBlur();
-    setupObserver();
+    if (window.getComputedStyle(palette).display !== 'none') show();
+    watch();
   }, 500);
 
-  // Keyboard shortcuts
   document.addEventListener('keydown', e => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'p')
-      setTimeout(addBlur, 0);
+      setTimeout(show, 0);
     else if (e.key === 'Escape' || e.key === 'Esc')
-      removeBlur();
+      hide();
   }, true);
 });
