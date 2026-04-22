@@ -182,3 +182,12 @@ body .monaco-workbench .part.editor .monaco-editor .selected-text {
   opacity: 0.75 !important;
 }
 /* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* Brighter Text                */
+/* ─────────────────────────────────────────────────────────────── */
+
+body .monaco-workbench .sidebar, .monaco-workbench .auxiliarybar {
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+/* #endregion */
