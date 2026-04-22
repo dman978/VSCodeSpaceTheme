@@ -1,0 +1,1077 @@
+/* ═══════════════════════════════════════════════════════════════ */
+/*  🚀  DEEP SPACE — VS Code Custom Theme Override                 */
+/*  Drop into your custom CSS path and load via custom_css plugin  */
+/* ═══════════════════════════════════════════════════════════════ */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── SPACE VARIABLES & KEYFRAMES                          */
+/* ─────────────────────────────────────────────────────────────── */
+
+:root {
+  /* ── palette ── */
+  --space-void:        #04010f;   /* deepest background          */
+  --space-deep:        #080418;   /* panel backgrounds           */
+  --space-mid:         #0d0628;   /* secondary panels            */
+  --space-surface:     #120840;   /* elevated surfaces           */
+  --space-glass:       rgba(18, 8, 64, 0.55);   /* glassy panels */
+  --space-glass-light: rgba(140, 80, 255, 0.07);
+
+  /* ── accent purples ── */
+  --space-violet:      #9d4edd;
+  --space-purple:      #7b2fbe;
+  --space-lavender:    #c77dff;
+  --space-pink:        #e040fb;
+  --space-blue-purple: #6c63ff;
+  --space-ice:         #a0c4ff;
+  --space-nebula-1:    #4a0e8f;
+  --space-nebula-2:    #7b2fbe;
+  --space-nebula-3:    #240046;
+
+  /* ── glow ── */
+  --glow-sm:  0 0 8px  rgba(157, 78, 221, 0.55);
+  --glow-md:  0 0 18px rgba(157, 78, 221, 0.45), 0 0 40px rgba(157, 78, 221, 0.2);
+  --glow-lg:  0 0 30px rgba(157, 78, 221, 0.6),  0 0 70px rgba(157, 78, 221, 0.25);
+  --glow-pink:0 0 14px rgba(224, 64, 251, 0.5);
+
+  /* ── override the original theme vars ── */
+  --font-family:      'JetBrains Mono';
+  --border-radius:    14px;
+  --spacing:          5px;
+  --spacing-color:    #04010f;
+  --accent-color:     #9d4edd;    /* replaces the green accent */
+  --filetree-icon-scale: 110%;
+  --filetree-label-scale: 110%;
+
+  /* ── glass blur ── */
+  --glass-blur: blur(18px) saturate(1.6);
+}
+
+/* ── Animated nebula gradient that rotates behind everything ── */
+@keyframes nebulaRotate {
+  0%   { background-position: 0%   50%; }
+  25%  { background-position: 50%  0%;  }
+  50%  { background-position: 100% 50%; }
+  75%  { background-position: 50%  100%; }
+  100% { background-position: 0%   50%; }
+}
+
+@keyframes nebulaPulse {
+  0%, 100% { opacity: 0.55; }
+  50%       { opacity: 0.85; }
+}
+
+@keyframes auroraFlow {
+  0%   { transform: translateX(-20%) skewX(-8deg) scaleY(0.95); opacity: 0.3; }
+  33%  { transform: translateX(0%)   skewX(5deg)  scaleY(1.05); opacity: 0.55; }
+  66%  { transform: translateX(15%)  skewX(-3deg) scaleY(0.98); opacity: 0.4; }
+  100% { transform: translateX(-20%) skewX(-8deg) scaleY(0.95); opacity: 0.3; }
+}
+
+@keyframes starTwinkle {
+  0%, 100% { opacity: 1;    transform: scale(1);    }
+  50%       { opacity: 0.25; transform: scale(0.6);  }
+}
+
+@keyframes orbitPulse {
+  0%   { box-shadow: var(--glow-sm); }
+  50%  { box-shadow: var(--glow-md); }
+  100% { box-shadow: var(--glow-sm); }
+}
+
+@keyframes tabGlow {
+  0%, 100% { box-shadow: 0 0 8px rgba(157,78,221,0.3),  rgba(0,0,0,0.4) 0px 15px 20px -5px; }
+  50%       { box-shadow: 0 0 18px rgba(157,78,221,0.55), rgba(0,0,0,0.4) 0px 15px 20px -5px; }
+}
+
+@keyframes gradientShift {
+  0%   { background-position: 0% 50%;   }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%;   }
+}
+
+@keyframes rippleExpand {
+  0%   { transform: scale(0); opacity: 0.7; }
+  100% { transform: scale(4); opacity: 0;   }
+}
+
+@keyframes shootingStar {
+  0%   { transform: translateX(0) translateY(0) rotate(-30deg); opacity: 1; width: 2px; }
+  70%  { opacity: 0.8; width: 120px; }
+  100% { transform: translateX(300px) translateY(150px) rotate(-30deg); opacity: 0; width: 2px; }
+}
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── WORKBENCH ROOT — starfield canvas host              */
+/* ─────────────────────────────────────────────────────────────── */
+
+body .monaco-workbench {
+  font-family: var(--font-family) !important;
+  background-color: var(--space-void) !important;
+  position: relative;
+  overflow: hidden;
+}
+
+/* The animated nebula "wallpaper" behind everything */
+body .monaco-workbench::before {
+  content: '';
+  position: fixed;
+  inset: -20%;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 30%,  rgba(74, 14, 143, 0.55) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 80% at 80% 70%,  rgba(123, 47, 190, 0.45) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 50% at 55% 15%,  rgba(224, 64, 251, 0.2)  0%, transparent 55%),
+    radial-gradient(ellipse 70% 40% at 10% 80%,  rgba(108, 99, 255, 0.3)  0%, transparent 50%),
+    radial-gradient(ellipse 90% 90% at 50% 50%,  rgba(4, 1, 15, 0.95)     0%, transparent 100%),
+    var(--space-void);
+  background-size: 200% 200%;
+  animation: nebulaRotate 28s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Secondary aurora layer */
+body .monaco-workbench::after {
+  content: '';
+  position: fixed;
+  top: -30%;
+  left: -10%;
+  width: 120%;
+  height: 60%;
+  z-index: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 20%,
+    rgba(157, 78, 221, 0.12) 35%,
+    rgba(108, 99, 255, 0.18) 50%,
+    rgba(224, 64, 251, 0.1)  65%,
+    transparent 80%
+  );
+  filter: blur(30px);
+  animation: auroraFlow 18s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── ROUNDED CORNERS & SPACING (original logic kept)     */
+/* ─────────────────────────────────────────────────────────────── */
+
+body .monaco-workbench:has(.part.activitybar.left .composite-bar) {
+  .part.activitybar.bordered.left {
+    border-top-right-radius: var(--border-radius);
+    border-bottom-right-radius: var(--border-radius);
+    border: 0px solid transparent !important;
+  }
+
+  &:has(.part.sidebar:not(.empty)) {
+    &:not(:has(div.monaco-grid-view>div>div>div.monaco-scrollable-element>div.split-view-container>div:nth-child(3)>div>div>div.monaco-scrollable-element>div.split-view-container>div:nth-child(2)>div>div>div.monaco-scrollable-element>div.split-view-container .part.panel:not(.empty))) {
+      .part.activitybar {
+        border-radius: var(--border-radius) 0px 0px var(--border-radius) !important;
+        margin-left: calc(var(--spacing) * 2);
+      }
+      .part.sidebar {
+        border-top-left-radius: 0 !important;
+        border-bottom-left-radius: 0 !important;
+      }
+    }
+  }
+
+  &:has(.part.sidebar.empty) {
+    &:has(.part.panel.right),
+    &:has(.part.panel.left.empty),
+    &:has(.part.panel.top.empty),
+    &:has(.part.panel.bottom.empty) {
+      .part.activitybar {
+        border-radius: var(--border-radius) 0px 0px var(--border-radius) !important;
+        margin-left: calc(var(--spacing) * 2);
+      }
+      .part.editor {
+        border-top-left-radius: 0 !important;
+        border-bottom-left-radius: 0 !important;
+      }
+    }
+
+    &:has(.part.panel.left:not(.empty)),
+    &:has(.part.panel:not(.empty)):has(.action-label.checked.codicon-panel-restore) {
+      .part.activitybar {
+        border-radius: var(--border-radius) 0px 0px var(--border-radius) !important;
+        margin-left: calc(var(--spacing) * 2);
+      }
+      .part.panel {
+        border-top-left-radius: 0 !important;
+        border-bottom-left-radius: 0 !important;
+      }
+    }
+  }
+}
+
+body .monaco-workbench:has(.part.activitybar.right .composite-bar) {
+  .part.activitybar.bordered.right {
+    border-top-left-radius: var(--border-radius);
+    border-bottom-left-radius: var(--border-radius);
+    border: 0px solid transparent !important;
+  }
+
+  &:has(.part.sidebar:not(.empty)) {
+    &:not(:has(div.monaco-grid-view>div>div>div.monaco-scrollable-element>div.split-view-container>div:nth-child(3)>div>div>div.monaco-scrollable-element>div.split-view-container>div:nth-child(1)>div>div .part.panel:not(.empty))) {
+      .part.activitybar {
+        border-radius: 0px var(--border-radius) var(--border-radius) 0px !important;
+        margin-left: calc(var(--spacing) * 2 * -1);
+      }
+      .part.sidebar {
+        border-top-right-radius: 0 !important;
+        border-bottom-right-radius: 0 !important;
+      }
+    }
+  }
+
+  &:has(.part.sidebar.empty) {
+    &:has(.part.panel.right.empty),
+    &:has(.part.panel.left),
+    &:has(.part.panel.top.empty),
+    &:has(.part.panel.bottom.empty) {
+      .part.activitybar {
+        border-radius: 0px var(--border-radius) var(--border-radius) 0px !important;
+        margin-left: calc(var(--spacing) * 2 * -1);
+      }
+      .part.editor {
+        border-top-right-radius: 0 !important;
+        border-bottom-right-radius: 0 !important;
+      }
+    }
+
+    &:has(.part.panel.right:not(.empty)),
+    &:has(.part.panel:not(.empty)):has(.action-label.checked.codicon-panel-restore) {
+      .part.activitybar {
+        border-radius: 0px var(--border-radius) var(--border-radius) 0px !important;
+        margin-left: calc(var(--spacing) * 2 * -1);
+      }
+      .part.panel {
+        border-top-right-radius: 0 !important;
+        border-bottom-right-radius: 0 !important;
+      }
+    }
+  }
+}
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── ACTIVITY BAR — glassy with nebula glow              */
+/* ─────────────────────────────────────────────────────────────── */
+
+body .monaco-workbench .part.activitybar {
+  position: relative;
+  z-index: 10;
+  background: var(--space-glass) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+  border: 1px solid rgba(157, 78, 221, 0.18) !important;
+  box-shadow: var(--glow-sm), inset 0 1px 0 rgba(255,255,255,0.05) !important;
+  transition: box-shadow 0.4s ease !important;
+
+  &:hover {
+    box-shadow: var(--glow-md), inset 0 1px 0 rgba(255,255,255,0.07) !important;
+  }
+}
+
+/* Active icon highlight — glowing pill */
+body .monaco-workbench .part.activitybar ul[role=tablist] {
+  .action-item.checked .action-label::after {
+    width: 80%;
+    height: 80%;
+    position: absolute;
+    border-radius: 8px;
+    content: '';
+    background: linear-gradient(135deg,
+      rgba(157,78,221,0.35) 0%,
+      rgba(108,99,255,0.25) 100%);
+    box-shadow: var(--glow-md) !important;
+    animation: orbitPulse 3s ease-in-out infinite;
+  }
+
+  .action-item:hover:not(.checked) .action-label {
+    filter: drop-shadow(0 0 6px rgba(199, 125, 255, 0.7));
+    transition: filter 0.2s ease;
+  }
+}
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── SIDEBAR — deep glass panel                          */
+/* ─────────────────────────────────────────────────────────────── */
+
+body .monaco-workbench .part.sidebar,
+body .monaco-workbench .part.auxiliarybar {
+  position: relative;
+  z-index: 10;
+  border-radius: var(--border-radius) !important;
+  background: var(--space-glass) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+  border: 1px solid rgba(157, 78, 221, 0.15) !important;
+  box-shadow: var(--glow-sm), inset 0 1px 0 rgba(255,255,255,0.04) !important;
+  transition: box-shadow 0.4s ease !important;
+
+  &.left {
+    margin-top:    calc(var(--spacing) * 0) !important;
+    margin-bottom: calc(var(--spacing) * 0) !important;
+    margin-right:  calc(var(--spacing) * 0) !important;
+    margin-left:   calc(var(--spacing) * 2) !important;
+    width:  calc(100% - var(--spacing) * 2) !important;
+    height: calc(100% - var(--spacing) * 0) !important;
+  }
+
+  &.right {
+    margin-top:    calc(var(--spacing) * 0) !important;
+    margin-bottom: calc(var(--spacing) * 0) !important;
+    margin-right:  calc(var(--spacing) * 2) !important;
+    margin-left:   calc(var(--spacing) * 0) !important;
+    width:  calc(100% - var(--spacing) * 2) !important;
+    height: calc(100% - var(--spacing) * 0) !important;
+  }
+
+  * { max-width: 100%; }
+
+  .search-view .search-widget .replace-container {
+    width: calc(100% - var(--spacing) * 2 - 20px) !important;
+  }
+
+  .integrated-terminal .tabs-container {
+    width: calc(100% - var(--spacing) * 2) !important;
+    &:not(.has-text) .monaco-list-row { background: none !important; }
+    .monaco-list-row .terminal-tabs-entry.is-active::before { display: none !important; }
+  }
+}
+
+/* Sidebar section headers — glowing accent strip */
+body .monaco-workbench .part.sidebar .pane-header.expanded,
+body .monaco-workbench .part.auxiliarybar .pane-header.expanded {
+  background: linear-gradient(90deg,
+    rgba(157,78,221,0.18) 0%,
+    rgba(108,99,255,0.1)  100%) !important;
+  border: 1px solid rgba(157, 78, 221, 0.2) !important;
+  border-radius: 7px !important;
+  box-shadow: var(--glow-sm), rgba(0,0,0,0.3) 0px 10px 15px -5px !important;
+  transition: box-shadow 0.3s ease, background 0.3s ease !important;
+
+  &:hover {
+    background: linear-gradient(90deg,
+      rgba(157,78,221,0.28) 0%,
+      rgba(108,99,255,0.18) 100%) !important;
+    box-shadow: var(--glow-md) !important;
+  }
+}
+
+/* Sidebar tab highlight */
+body .monaco-workbench .part.auxiliarybar ul[role=tablist] .action-item,
+body .monaco-workbench .part.sidebar ul[role=tablist] .action-item {
+  &.action-item.checked .action-label::after {
+    content: '';
+    width: 110%;
+    height: 75%;
+    position: absolute;
+    left: 1px !important;
+    border-radius: 6px;
+    background: linear-gradient(135deg,
+      rgba(157,78,221,0.32) 0%,
+      rgba(108,99,255,0.22) 100%);
+    box-shadow: var(--glow-sm) !important;
+    animation: orbitPulse 3.5s ease-in-out infinite;
+  }
+
+  .active-item-indicator { display: none; }
+}
+
+/* File tree rows hover */
+body .monaco-workbench .part.sidebar .monaco-list-row,
+body .monaco-workbench .part.auxiliarybar .monaco-list-row {
+  border-radius: 6px !important;
+  transition: background 0.15s ease, box-shadow 0.15s ease !important;
+
+  &:hover:not(.selected):not(.focused) {
+    background: rgba(157, 78, 221, 0.1) !important;
+    box-shadow: inset 2px 0 0 rgba(157, 78, 221, 0.5) !important;
+  }
+}
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── EDITOR AREA                                          */
+/* ─────────────────────────────────────────────────────────────── */
+
+body .monaco-workbench .part.editor {
+  --editor-width:      calc(100% - var(--spacing) * 4);
+  --editor-height:     calc(100% - var(--spacing) * 0);
+  --margin-horizontal: calc(var(--spacing) * 4);
+  width:  var(--editor-width);
+  height: var(--editor-height);
+  margin-top:    calc(var(--spacing) * 0) !important;
+  margin-bottom: calc(var(--spacing) * 0) !important;
+  margin-right:  calc(var(--margin-horizontal) / 2) !important;
+  margin-left:   calc(var(--margin-horizontal) / 2) !important;
+  border-radius: var(--border-radius) !important;
+  position: relative;
+  z-index: 10;
+
+  background: rgba(8, 4, 24, 0.75) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+  border: 1px solid rgba(157, 78, 221, 0.12) !important;
+  box-shadow: var(--glow-sm) !important;
+
+  >.content {
+    width: calc(100%) !important;
+
+    .editor-actions {
+      position: static !important;
+      margin-top: auto !important;
+      margin-bottom: auto !important;
+    }
+
+    &.content>.grid-view-container>.monaco-grid-view>.monaco-grid-branch-node>.monaco-split-view2.horizontal>.monaco-scrollable-element>.split-view-container>.split-view-view.visible:last-of-type,
+    .monaco-split-view2.vertical>.monaco-scrollable-element>.split-view-container>.split-view-view.visible:has(> .editor-group-container):has(~ .monaco-split-view2.horizontal),
+    &.content>.grid-view-container>.monaco-grid-view>.monaco-grid-branch-node>.monaco-split-view2.vertical>.monaco-scrollable-element>.split-view-container>.split-view-view.visible {
+      .editor-group-container {
+        border-radius: var(--border-radius);
+
+        .monaco-diff-editor .editor.modified .sticky-widget:not(.peek),
+        .editor-instance>.monaco-editor .sticky-widget:not(.peek) {
+          width: calc(var(--editor-width) - 14px) !important;
+        }
+
+        .monaco-diff-editor .editor.modified .decorationsOverviewRuler,
+        .monaco-diff-editor .editor.modified .scrollbar.vertical,
+        .editor-instance>.monaco-editor .decorationsOverviewRuler,
+        .editor-instance>.monaco-editor .editor-scrollable .scrollbar.vertical {
+          left: calc(var(--editor-width) - 14px);
+        }
+
+        .monaco-editor .minimap {
+          left: unset !important;
+          right: calc(var(--margin-horizontal) + 14px - 1px) !important;
+        }
+
+        .monaco-diff-editor .diffOverview {
+          left: unset !important;
+          right: 0px !important;
+          background-color: var(--vscode-editor-background) !important;
+        }
+
+        .zone-widget .peekview-widget {
+          width: calc(100% - 14px - var(--spacing)) !important;
+          .ref-tree.inline { width: calc(100% - 14px - var(--spacing)) !important; }
+          .scrollbar.vertical, .decorationsOverviewRuler {
+            left: unset !important;
+            right: 0px !important;
+          }
+        }
+      }
+    }
+  }
+}
+
+/* Editor tabs — glassy with purple glow on active */
+body .monaco-workbench .part.editor {
+  .tabs-container {
+    padding: 7px 7px 7px 7px !important;
+    background: rgba(8, 4, 24, 0.6) !important;
+    backdrop-filter: blur(8px) !important;
+
+    .tab {
+      border-radius: 7px !important;
+      transition: background 0.2s ease, box-shadow 0.2s ease !important;
+
+      &:hover:not(.selected) {
+        background: rgba(157, 78, 221, 0.12) !important;
+        box-shadow: var(--glow-sm) !important;
+      }
+    }
+
+    .tab.selected {
+      border-radius: 7px !important;
+      background: linear-gradient(135deg,
+        rgba(157,78,221,0.28) 0%,
+        rgba(108,99,255,0.18) 100%) !important;
+      outline: 1px solid rgba(157, 78, 221, 0.3) !important;
+      box-shadow: var(--glow-md), rgba(0,0,0,0.4) 0px 15px 20px -5px !important;
+      animation: tabGlow 3s ease-in-out infinite;
+    }
+
+    .tab-border-top-container,
+    .tab-border-bottom-container { display: none !important; }
+  }
+
+  .editor-container {
+    height: calc(100% - 35px - 14px) !important;
+
+    .monaco-editor .overflow-guard .monaco-scrollable-element.editor-scrollable .invisible.scrollbar.vertical,
+    .monaco-editor .overflow-guard .monaco-scrollable-element.editor-scrollable .decorationsOverviewRuler,
+    .monaco-editor .overflow-guard .monaco-scrollable-element.editor-scrollable,
+    &:not(:has(.suggest-input-container)) .monaco-editor .overflow-guard,
+    &:not(:has(.zone-widget)) .monaco-editor {
+      height: calc(100%) !important;
+    }
+  }
+}
+
+/* Current line gutter highlight */
+body .monaco-workbench .part.editor .monaco-editor .margin-view-overlays .current-line-margin,
+body .monaco-workbench .part.editor .monaco-editor .margin-view-overlays .current-line-exact-margin {
+  background: linear-gradient(90deg,
+    rgba(157,78,221,0.18) 0%,
+    rgba(108,99,255,0.1)  100%) !important;
+  outline: 1px solid rgba(157, 78, 221, 0.2) !important;
+  box-shadow: var(--glow-sm), rgba(0,0,0,0.3) 0px 10px 15px -5px !important;
+  border-radius: 7px !important;
+  max-height: 95% !important;
+  max-width:  77% !important;
+  margin-left: 7% !important;
+}
+
+/* Editor cursor glow */
+body .monaco-workbench .part.editor .monaco-editor .cursor {
+  filter: drop-shadow(0 0 5px rgba(157, 78, 221, 0.8)) !important;
+}
+
+/* Selection highlight */
+body .monaco-workbench .part.editor .monaco-editor .selected-text {
+  background: rgba(157, 78, 221, 0.22) !important;
+}
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── TERMINAL / PANEL — cosmic glass                     */
+/* ─────────────────────────────────────────────────────────────── */
+
+body .monaco-workbench .part.panel {
+  position: relative;
+  z-index: 10;
+  border-radius: var(--border-radius) !important;
+  background: var(--space-glass) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+  border: 1px solid rgba(157, 78, 221, 0.14) !important;
+  box-shadow: var(--glow-sm) !important;
+  display: flex;
+  flex-direction: column;
+
+  &.bottom {
+    margin-top:    calc(var(--spacing) * 2) !important;
+    margin-bottom: calc(var(--spacing) * 0) !important;
+    margin-right:  calc(var(--spacing) * 2) !important;
+    margin-left:   calc(var(--spacing) * 2) !important;
+    width:  calc(100% - var(--spacing) * 4) !important;
+    height: calc(100% - var(--spacing) * 2) !important;
+
+    &:has(.composite.title.has-composite-bar>.global-actions>.monaco-toolbar>.monaco-action-bar>.actions-container>.action-item.menu-entry>.action-label.checked.codicon-panel-restore) {
+      margin-top:  calc(var(--spacing) * 0) !important;
+      height: calc(100% - var(--spacing) * 0) !important;
+    }
+  }
+
+  &.top {
+    margin-top:    calc(var(--spacing) * 0) !important;
+    margin-bottom: calc(var(--spacing) * 2) !important;
+    margin-right:  calc(var(--spacing) * 2) !important;
+    margin-left:   calc(var(--spacing) * 2) !important;
+    width:  calc(100% - var(--spacing) * 4) !important;
+    height: calc(100% - var(--spacing) * 2) !important;
+  }
+
+  &.left {
+    margin-left: calc(var(--spacing) * 2) !important;
+    width: calc(100% - var(--spacing) * 2) !important;
+  }
+
+  &.right {
+    margin-right: calc(var(--spacing) * 2) !important;
+    width: calc(100% - var(--spacing) * 2) !important;
+  }
+
+  .pane-body {
+    .monaco-list-row {
+      width: calc(100% - 10px);
+      margin-left: 5px;
+    }
+
+    &.integrated-terminal .tabs-container {
+      &:not(.has-text) .monaco-list-row { background: none !important; }
+      .monaco-list-row .terminal-tabs-entry.is-active::before { display: none !important; }
+    }
+  }
+}
+
+/* Panel active tab */
+body .monaco-workbench .part.panel .action-item.checked {
+  height: 70%;
+  border-radius: 6px !important;
+  background: linear-gradient(135deg,
+    rgba(157,78,221,0.28) 0%,
+    rgba(108,99,255,0.18) 100%) !important;
+  outline: 1px solid rgba(157,78,221,0.25) !important;
+  box-shadow: var(--glow-sm), rgba(0,0,0,0.3) 0px 10px 15px -5px !important;
+
+  .active-item-indicator { display: none !important; }
+}
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── STATUSBAR — nebula gradient strip                   */
+/* ─────────────────────────────────────────────────────────────── */
+
+body .monaco-workbench .part.statusbar {
+  position: relative;
+  z-index: 20;
+  background: linear-gradient(90deg,
+    rgba(74,14,143,0.9)  0%,
+    rgba(123,47,190,0.85) 40%,
+    rgba(108,99,255,0.85) 70%,
+    rgba(157,78,221,0.9) 100%) !important;
+  background-size: 200% 100% !important;
+  animation: gradientShift 8s ease-in-out infinite !important;
+  box-shadow: 0 -2px 20px rgba(157, 78, 221, 0.4) !important;
+
+  .statusbar-item {
+    transition: background 0.2s ease !important;
+    &:hover { background: rgba(255,255,255,0.12) !important; }
+  }
+}
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── TITLEBAR                                             */
+/* ─────────────────────────────────────────────────────────────── */
+
+body .monaco-workbench .part.titlebar {
+  background: rgba(4, 1, 15, 0.88) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  border-bottom: 1px solid rgba(157, 78, 221, 0.15) !important;
+  box-shadow: 0 2px 20px rgba(0,0,0,0.5) !important;
+}
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── COMMAND PALETTE — floating glass modal              */
+/* ─────────────────────────────────────────────────────────────── */
+
+body .monaco-workbench .quick-input-widget {
+  border-radius: 16px !important;
+  background: rgba(10, 4, 30, 0.82) !important;
+  backdrop-filter: blur(28px) saturate(1.8) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(1.8) !important;
+  border: 1px solid rgba(157, 78, 221, 0.35) !important;
+  box-shadow: var(--glow-lg),
+    0 40px 80px rgba(0,0,0,0.7),
+    inset 0 1px 0 rgba(255,255,255,0.06) !important;
+  overflow: hidden !important;
+}
+
+/* Palette input bar */
+body .monaco-workbench .quick-input-widget .quick-input-header {
+  background: rgba(157, 78, 221, 0.08) !important;
+  border-bottom: 1px solid rgba(157, 78, 221, 0.2) !important;
+  padding: 8px 12px !important;
+}
+
+body .monaco-workbench .quick-input-widget .quick-input-box {
+  .input {
+    background: transparent !important;
+    border: 1px solid rgba(157, 78, 221, 0.25) !important;
+    border-radius: 8px !important;
+    transition: border-color 0.2s, box-shadow 0.2s !important;
+
+    &:focus-within {
+      border-color: rgba(157, 78, 221, 0.6) !important;
+      box-shadow: var(--glow-sm) !important;
+    }
+  }
+}
+
+/* Palette list rows */
+body .monaco-workbench .quick-input-widget .quick-input-list .monaco-list-row {
+  border-radius: 8px !important;
+  margin: 2px 6px !important;
+  transition: background 0.15s ease, box-shadow 0.15s ease !important;
+
+  &.focused, &:hover {
+    background: linear-gradient(90deg,
+      rgba(157,78,221,0.25) 0%,
+      rgba(108,99,255,0.15) 100%) !important;
+    box-shadow: inset 2px 0 0 var(--space-violet), var(--glow-sm) !important;
+  }
+}
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── SUGGEST / AUTOCOMPLETE WIDGET                       */
+/* ─────────────────────────────────────────────────────────────── */
+
+body .monaco-workbench .editor-widget.suggest-widget {
+  border-radius: 12px !important;
+  background: rgba(10, 4, 30, 0.88) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+  border: 1px solid rgba(157, 78, 221, 0.3) !important;
+  box-shadow: var(--glow-md), 0 20px 50px rgba(0,0,0,0.6) !important;
+  overflow: hidden !important;
+
+  .monaco-list-rows .monaco-list-row {
+    padding-left: 10px !important;
+    border-radius: 6px !important;
+    transition: background 0.15s ease !important;
+
+    &.focused {
+      background: linear-gradient(90deg,
+        rgba(157,78,221,0.28) 0%,
+        rgba(108,99,255,0.18) 100%) !important;
+      box-shadow: inset 2px 0 0 var(--space-violet) !important;
+    }
+  }
+}
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── CONTEXT MENUS & DROPDOWNS                           */
+/* ─────────────────────────────────────────────────────────────── */
+
+body .monaco-workbench .context-view .monaco-menu,
+body .monaco-workbench .monaco-dropdown-with-primary .dropdown-menu {
+  border-radius: 12px !important;
+  background: rgba(10, 4, 30, 0.92) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+  border: 1px solid rgba(157, 78, 221, 0.3) !important;
+  box-shadow: var(--glow-md), 0 25px 50px rgba(0,0,0,0.7) !important;
+  overflow: hidden !important;
+  padding: 4px !important;
+
+  .action-item .action-menu-item {
+    border-radius: 7px !important;
+    transition: background 0.15s ease, box-shadow 0.15s ease !important;
+
+    &:hover, &.focused {
+      background: linear-gradient(90deg,
+        rgba(157,78,221,0.25) 0%,
+        rgba(108,99,255,0.15) 100%) !important;
+      box-shadow: var(--glow-sm) !important;
+    }
+  }
+}
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── NOTIFICATIONS                                        */
+/* ─────────────────────────────────────────────────────────────── */
+
+body .monaco-workbench .notifications-center,
+body .monaco-workbench .notifications-toasts .notification-toast {
+  border-radius: 12px !important;
+  background: rgba(10, 4, 30, 0.88) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+  border: 1px solid rgba(157, 78, 221, 0.28) !important;
+  box-shadow: var(--glow-md) !important;
+}
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── SCROLLBARS                                           */
+/* ─────────────────────────────────────────────────────────────── */
+
+.scrollbar.vertical .slider {
+  border-radius: 200px !important;
+  background: linear-gradient(180deg,
+    rgba(157,78,221,0.5) 0%,
+    rgba(108,99,255,0.4) 100%) !important;
+  max-width: 100% !important;
+  min-width: 3px !important;
+  width: 30% !important;
+  cursor: grab !important;
+  left: 40% !important;
+  transition: width 0.2s ease, left 0.2s ease !important;
+}
+
+.scrollbar.vertical:hover .slider {
+  border-radius: 400px !important;
+  width: 60% !important;
+  left: 25% !important;
+  cursor: grab !important;
+  box-shadow: var(--glow-sm) !important;
+}
+
+.scrollbar.vertical:active .slider {
+  cursor: grabbing !important;
+}
+
+.scrollbar.horizontal .slider {
+  border-radius: 200px !important;
+  background: linear-gradient(90deg,
+    rgba(157,78,221,0.5) 0%,
+    rgba(108,99,255,0.4) 100%) !important;
+  height: 30% !important;
+  top:    40% !important;
+  transition: height 0.2s ease, top 0.2s ease !important;
+}
+
+.scrollbar.horizontal:hover .slider {
+  height: 60% !important;
+  top: 25% !important;
+  box-shadow: var(--glow-sm) !important;
+}
+
+.part.sidebar .pane-body .scrollbar.vertical .slider  { left: 60% !important; }
+.part.sidebar .pane-body .scrollbar.vertical:hover .slider { left: 40% !important; }
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── MINIMAP — tinted                                     */
+/* ─────────────────────────────────────────────────────────────── */
+
+body .monaco-workbench .part.editor .monaco-editor .minimap {
+  background: rgba(8, 4, 24, 0.7) !important;
+  backdrop-filter: blur(6px) !important;
+  border-left: 1px solid rgba(157, 78, 221, 0.15) !important;
+  opacity: 0.6 !important;
+  transition: opacity 0.3s ease !important;
+
+  &:hover { opacity: 1 !important; }
+}
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── LIST ROW SELECTION INDICATOR                         */
+/* ─────────────────────────────────────────────────────────────── */
+
+body .monaco-workbench {
+  .monaco-list-rows .monaco-list-row {
+    &.selected::before,
+    &.focused::before {
+      position: absolute;
+      content: '';
+      top: 20% !important;
+      height: 60% !important;
+      width: 3px !important;
+      border-radius: 100px !important;
+      background: linear-gradient(180deg, var(--space-violet), var(--space-blue-purple)) !important;
+      box-shadow: var(--glow-sm) !important;
+      border: none !important;
+    }
+  }
+
+  .notifications-center .monaco-list-rows .monaco-list-row::before,
+  .notifications-toasts .monaco-list-rows .monaco-list-row::before {
+    top: 0% !important;
+    height: 100% !important;
+  }
+
+  .part.panel .pane-body .monaco-list-rows .monaco-list-row::before,
+  .part.auxiliarybar .pane-body .monaco-list-rows .monaco-list-row::before,
+  .part.sidebar .pane-body .monaco-list-rows .monaco-list-row::before {
+    left: 7px !important;
+    width: 3.5px !important;
+  }
+
+  .quick-input-widget .quick-input-list .monaco-list-rows .monaco-list-row::before {
+    left: 4px !important;
+  }
+
+  .settings-editor .settings-body {
+    .settings-toc-container .settings-toc-wrapper .monaco-list-rows .monaco-list-row::before {
+      left: 7px !important;
+      width: 3.5px !important;
+    }
+    .settings-tree-container .monaco-list-rows .monaco-list-row::before {
+      display: none !important;
+    }
+  }
+
+  .editor-widget.suggest-widget .monaco-list-rows .monaco-list-row {
+    padding-left: 10px !important;
+    &::before { left: 6px !important; }
+  }
+}
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── BUTTONS & INPUTS — space styled                     */
+/* ─────────────────────────────────────────────────────────────── */
+
+body .monaco-workbench .monaco-button {
+  border-radius: 8px !important;
+  transition: box-shadow 0.2s ease, background 0.2s ease, transform 0.15s ease !important;
+
+  &:hover {
+    box-shadow: var(--glow-sm) !important;
+    transform: translateY(-1px) !important;
+  }
+
+  &:active {
+    transform: translateY(0px) scale(0.97) !important;
+  }
+}
+
+body .monaco-workbench .monaco-inputbox {
+  border-radius: 8px !important;
+  border-color: rgba(157, 78, 221, 0.3) !important;
+  transition: border-color 0.2s, box-shadow 0.2s !important;
+
+  &.synthetic-focus, &:focus-within {
+    border-color: rgba(157, 78, 221, 0.6) !important;
+    box-shadow: var(--glow-sm) !important;
+  }
+}
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── CLICK RIPPLE EFFECT (via JS class)                  */
+/* ─────────────────────────────────────────────────────────────── */
+
+.space-ripple {
+  position: fixed;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  margin-left: -10px;
+  margin-top: -10px;
+  pointer-events: none;
+  z-index: 9999;
+  background: radial-gradient(circle,
+    rgba(224, 64, 251, 0.7) 0%,
+    rgba(157, 78, 221, 0.4) 40%,
+    transparent 70%);
+  animation: rippleExpand 0.55s ease-out forwards;
+}
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── HOVER GLOW on interactive items                     */
+/* ─────────────────────────────────────────────────────────────── */
+
+body .monaco-workbench .action-item > .action-label,
+body .monaco-workbench .codicon {
+  transition: filter 0.2s ease !important;
+}
+
+body .monaco-workbench .action-item:hover > .action-label,
+body .monaco-workbench .action-item:hover > .codicon {
+  filter: drop-shadow(0 0 5px rgba(199, 125, 255, 0.6)) !important;
+}
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── EXTENSION editor / WELCOME PAGE                     */
+/* ─────────────────────────────────────────────────────────────── */
+
+.extension-editor>.body>.navbar>.monaco-action-bar>.actions-container>.action-item>.action-label.checked::after {
+  content: '';
+  width: 95%;
+  height: 75%;
+  position: absolute;
+  top: 3px !important;
+  left: 2px !important;
+  border-radius: 6px;
+  background: linear-gradient(135deg, rgba(157,78,221,0.28) 0%, rgba(108,99,255,0.18) 100%);
+  box-shadow: var(--glow-sm) !important;
+}
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── CURSOR / WINDSURF app-specific                      */
+/* ─────────────────────────────────────────────────────────────── */
+
+body .monaco-workbench.Cursor {
+  .part.auxiliarybar.basepanel.pane-composite-part .content .composite.auxiliarybar .monaco-pane-view .pane-body .composer-bar,
+  #workbench\.parts\.auxiliarybar>div.composite.has-composite-bar.header-or-footer.header,
+  #workbench\.parts\.auxiliarybar>div.composite.title.has-composite-bar {
+    border-radius: var(--border-radius) !important;
+  }
+
+  #workbench\.parts\.auxiliarybar>div.composite.has-composite-bar.header-or-footer.header>div.composite-bar-container>div>div>ul>li,
+  #workbench\.parts\.auxiliarybar>div.composite.title.has-composite-bar>div.composite-bar-container>div>div>ul>li {
+    border-radius: 6px;
+    background: linear-gradient(135deg, rgba(157,78,221,0.25) 0%, rgba(108,99,255,0.15) 100%);
+    box-shadow: var(--glow-sm) !important;
+
+    .action-label::after { display: none !important; }
+  }
+
+  .part.editor>.content .split-view-view.visible:last-of-type .editor-group-container {
+    width: 100% !important;
+  }
+}
+
+body .monaco-workbench.Windsurf {
+  iframe#windsurf\.cascadePanel {
+    border-radius: var(--border-radius) !important;
+  }
+
+  #workbench\.parts\.editor .content .monaco-scrollable-element .split-view-container .editor-container .windsurf-settings-editor {
+    padding-left: calc(var(--spacing) * 4) !important;
+
+    .windsurf-settings-sidebar .windsurf-settings-nav-item {
+      &.selected {
+        border-radius: 7px !important;
+        background: linear-gradient(135deg, rgba(157,78,221,0.25) 0%, rgba(108,99,255,0.15) 100%) !important;
+        border: 1px solid rgba(157,78,221,0.3) !important;
+        color: var(--space-lavender) !important;
+        box-shadow: var(--glow-sm) !important;
+      }
+      &:hover:not(.selected) {
+        background: none !important;
+        color: var(--space-lavender) !important;
+      }
+    }
+  }
+
+  .part.editor>.content .split-view-view.visible:last-of-type .editor-group-container {
+    width: 100% !important;
+  }
+}
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── STARFIELD CANVAS (injected by JS)                   */
+/* ─────────────────────────────────────────────────────────────── */
+
+#space-starfield {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 1 !important;
+  pointer-events: none !important;
+  opacity: 0.75 !important;
+}
+
+/* Shooting stars injected by JS */
+.space-shooting-star {
+  position: fixed;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(199, 125, 255, 0.9), rgba(160, 196, 255, 0.7));
+  border-radius: 100px;
+  animation: shootingStar 0.8s ease-out forwards;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* #endregion */

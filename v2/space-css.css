@@ -1,0 +1,913 @@
+/* ═══════════════════════════════════════════════════════════════ */
+/*  🚀  DEEP SPACE — VS Code Custom Theme Override  v2            */
+/* ═══════════════════════════════════════════════════════════════ */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* NOTE ON Z-INDEX SAFETY                                          */
+/*   backdrop-filter on positioned elements creates new stacking   */
+/*   contexts. This theme does NOT use backdrop-filter on panels   */
+/*   (sidebar, activitybar, titlebar, panel) — only on popup      */
+/*   widgets (command palette, suggest, context menus) where it    */
+/*   is safe. This prevents menus from being clipped or hidden.   */
+/* ─────────────────────────────────────────────────────────────── */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── FONT IMPORT                                          */
+/* ─────────────────────────────────────────────────────────────── */
+
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&display=swap');
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── VARIABLES & KEYFRAMES                                */
+/* ─────────────────────────────────────────────────────────────── */
+
+:root {
+  /* ── palette ── */
+  --space-void:   #030008;
+  --space-panel:  rgba(5, 2, 15, 0.91);
+  --space-editor: rgba(7, 3, 20, 0.84);
+
+  /* ── accent purples ── */
+  --space-violet:   #9d4edd;
+  --space-lavender: #c77dff;
+  --space-indigo:   #6c63ff;
+
+  /* ── borders ── */
+  --border-subtle: rgba(120, 70, 200, 0.18);
+  --border-hover:  rgba(157, 78, 221, 0.4);
+  --border-active: rgba(157, 78, 221, 0.55);
+
+  /* ── glow — ONLY used on hover/selected states ── */
+  --glow-hover:    0 0 12px rgba(157, 78, 221, 0.35);
+  --glow-selected: 0 0 18px rgba(157, 78, 221, 0.5), 0 0 45px rgba(157, 78, 221, 0.15);
+
+  /* ── theme compat vars ── */
+  --font-family:    'Space Grotesk', 'JetBrains Mono', 'Cascadia Code', 'Consolas', system-ui, sans-serif;
+  --border-radius:  14px;
+  --spacing:        5px;
+  --spacing-color:  #030008;
+  --accent-color:   #9d4edd;
+  --filetree-icon-scale: 110%;
+  --filetree-label-scale: 110%;
+}
+
+@keyframes nebulaRotate {
+  0%   { background-position: 0%   50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0%   50%; }
+}
+
+@keyframes rippleExpand {
+  0%   { transform: scale(0); opacity: 0.6; }
+  100% { transform: scale(4); opacity: 0;   }
+}
+
+@keyframes shootingStar {
+  0%   { width: 0;    opacity: 0;   }
+  10%  { opacity: 0.9; }
+  90%  { opacity: 0.5; }
+  100% { width: 200px; opacity: 0;  }
+}
+
+@keyframes statusGradient {
+  0%   { background-position: 0%   50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0%   50%; }
+}
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── WORKBENCH ROOT                                       */
+/* ─────────────────────────────────────────────────────────────── */
+
+body .monaco-workbench {
+  font-family: var(--font-family) !important;
+  background-color: var(--space-void) !important;
+}
+
+/* Subtle nebula — very dark, faint purple blooms only at edges */
+body .monaco-workbench::before {
+  content: '';
+  position: fixed;
+  inset: -10%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 55% 50% at 12% 18%,  rgba(55, 8, 115, 0.32)  0%, transparent 65%),
+    radial-gradient(ellipse 45% 50% at 88% 82%,  rgba(80, 25, 150, 0.28) 0%, transparent 65%),
+    radial-gradient(ellipse 30% 30% at 72% 8%,   rgba(160, 35, 200, 0.14) 0%, transparent 55%),
+    var(--space-void);
+  background-size: 200% 200%;
+  animation: nebulaRotate 60s ease-in-out infinite;
+}
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── FONT — UI labels use Space Grotesk                  */
+/* ─────────────────────────────────────────────────────────────── */
+
+body .monaco-workbench,
+body .monaco-workbench .part:not(.editor) * {
+  font-family: var(--font-family) !important;
+}
+
+/* Editor code stays monospace */
+body .monaco-workbench .monaco-editor,
+body .monaco-workbench .monaco-editor * {
+  font-family: 'JetBrains Mono', 'Cascadia Code', 'Cascadia Mono',
+               'Fira Code', 'Consolas', 'Courier New', monospace !important;
+}
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── ROUNDED CORNERS & SPACING (original logic kept)     */
+/* ─────────────────────────────────────────────────────────────── */
+
+body .monaco-workbench:has(.part.activitybar.left .composite-bar) {
+  .part.activitybar.bordered.left {
+    border-top-right-radius: var(--border-radius);
+    border-bottom-right-radius: var(--border-radius);
+    border: 0px solid transparent !important;
+  }
+
+  &:has(.part.sidebar:not(.empty)) {
+    &:not(:has(div.monaco-grid-view>div>div>div.monaco-scrollable-element>div.split-view-container>div:nth-child(3)>div>div>div.monaco-scrollable-element>div.split-view-container>div:nth-child(2)>div>div>div.monaco-scrollable-element>div.split-view-container .part.panel:not(.empty))) {
+      .part.activitybar {
+        border-radius: var(--border-radius) 0px 0px var(--border-radius) !important;
+        margin-left: calc(var(--spacing) * 2);
+      }
+      .part.sidebar { border-top-left-radius: 0 !important; border-bottom-left-radius: 0 !important; }
+    }
+  }
+
+  &:has(.part.sidebar.empty) {
+    &:has(.part.panel.right), &:has(.part.panel.left.empty),
+    &:has(.part.panel.top.empty), &:has(.part.panel.bottom.empty) {
+      .part.activitybar {
+        border-radius: var(--border-radius) 0px 0px var(--border-radius) !important;
+        margin-left: calc(var(--spacing) * 2);
+      }
+      .part.editor { border-top-left-radius: 0 !important; border-bottom-left-radius: 0 !important; }
+    }
+
+    &:has(.part.panel.left:not(.empty)),
+    &:has(.part.panel:not(.empty)):has(.action-label.checked.codicon-panel-restore) {
+      .part.activitybar {
+        border-radius: var(--border-radius) 0px 0px var(--border-radius) !important;
+        margin-left: calc(var(--spacing) * 2);
+      }
+      .part.panel { border-top-left-radius: 0 !important; border-bottom-left-radius: 0 !important; }
+    }
+  }
+}
+
+body .monaco-workbench:has(.part.activitybar.right .composite-bar) {
+  .part.activitybar.bordered.right {
+    border-top-left-radius: var(--border-radius);
+    border-bottom-left-radius: var(--border-radius);
+    border: 0px solid transparent !important;
+  }
+
+  &:has(.part.sidebar:not(.empty)) {
+    &:not(:has(div.monaco-grid-view>div>div>div.monaco-scrollable-element>div.split-view-container>div:nth-child(3)>div>div>div.monaco-scrollable-element>div.split-view-container>div:nth-child(1)>div>div .part.panel:not(.empty))) {
+      .part.activitybar {
+        border-radius: 0px var(--border-radius) var(--border-radius) 0px !important;
+        margin-left: calc(var(--spacing) * 2 * -1);
+      }
+      .part.sidebar { border-top-right-radius: 0 !important; border-bottom-right-radius: 0 !important; }
+    }
+  }
+
+  &:has(.part.sidebar.empty) {
+    &:has(.part.panel.right.empty), &:has(.part.panel.left),
+    &:has(.part.panel.top.empty), &:has(.part.panel.bottom.empty) {
+      .part.activitybar {
+        border-radius: 0px var(--border-radius) var(--border-radius) 0px !important;
+        margin-left: calc(var(--spacing) * 2 * -1);
+      }
+      .part.editor { border-top-right-radius: 0 !important; border-bottom-right-radius: 0 !important; }
+    }
+
+    &:has(.part.panel.right:not(.empty)),
+    &:has(.part.panel:not(.empty)):has(.action-label.checked.codicon-panel-restore) {
+      .part.activitybar {
+        border-radius: 0px var(--border-radius) var(--border-radius) 0px !important;
+        margin-left: calc(var(--spacing) * 2 * -1);
+      }
+      .part.panel { border-top-right-radius: 0 !important; border-bottom-right-radius: 0 !important; }
+    }
+  }
+}
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── TITLEBAR                                             */
+/* NO backdrop-filter — title menu popups must escape freely      */
+/* ─────────────────────────────────────────────────────────────── */
+
+body .monaco-workbench .part.titlebar {
+  background: rgba(3, 1, 10, 0.98) !important;
+  border-bottom: 1px solid var(--border-subtle) !important;
+}
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── ACTIVITY BAR                                         */
+/* NO backdrop-filter — icon tooltip menus must escape freely     */
+/* ─────────────────────────────────────────────────────────────── */
+
+body .monaco-workbench .part.activitybar {
+  background: rgba(4, 1, 13, 0.96) !important;
+  border-right: 1px solid var(--border-subtle) !important;
+}
+
+/* Active icon: subtle highlight, no animation */
+body .monaco-workbench .part.activitybar ul[role=tablist] {
+  .action-item.checked .action-label::after {
+    width: 80%;
+    height: 80%;
+    position: absolute;
+    border-radius: 8px;
+    content: '';
+    background: rgba(157, 78, 221, 0.22);
+    box-shadow: var(--glow-hover);
+  }
+}
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── SIDEBAR & AUXILIARY BAR                             */
+/* Semi-transparent dark so starfield whispers through           */
+/* NO backdrop-filter — prevents menu clipping                   */
+/* ─────────────────────────────────────────────────────────────── */
+
+body .monaco-workbench .part.sidebar,
+body .monaco-workbench .part.auxiliarybar {
+  background: var(--space-panel) !important;
+  border-radius: var(--border-radius) !important;
+  border: 1px solid var(--border-subtle) !important;
+
+  &.left {
+    margin-top: calc(var(--spacing) * 0) !important;
+    margin-bottom: calc(var(--spacing) * 0) !important;
+    margin-right: calc(var(--spacing) * 0) !important;
+    margin-left: calc(var(--spacing) * 2) !important;
+    width: calc(100% - var(--spacing) * 2) !important;
+    height: calc(100% - var(--spacing) * 0) !important;
+  }
+
+  &.right {
+    margin-top: calc(var(--spacing) * 0) !important;
+    margin-bottom: calc(var(--spacing) * 0) !important;
+    margin-right: calc(var(--spacing) * 2) !important;
+    margin-left: calc(var(--spacing) * 0) !important;
+    width: calc(100% - var(--spacing) * 2) !important;
+    height: calc(100% - var(--spacing) * 0) !important;
+  }
+
+  * { max-width: 100%; }
+
+  /* Inner lists transparent so the panel bg (and faint stars) show */
+  .monaco-list,
+  .monaco-list-rows,
+  .monaco-list .monaco-list-row {
+    background: transparent !important;
+  }
+
+  .search-view .search-widget .replace-container {
+    width: calc(100% - var(--spacing) * 2 - 20px) !important;
+  }
+
+  .integrated-terminal .tabs-container {
+    width: calc(100% - var(--spacing) * 2) !important;
+    &:not(.has-text) .monaco-list-row { background: none !important; }
+    .monaco-list-row .terminal-tabs-entry.is-active::before { display: none !important; }
+  }
+}
+
+/* Section headers — subtle highlight on expanded */
+body .monaco-workbench .part.sidebar .pane-header.expanded,
+body .monaco-workbench .part.auxiliarybar .pane-header.expanded {
+  background: rgba(100, 50, 180, 0.12) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 7px !important;
+  transition: background 0.2s ease, border-color 0.2s ease !important;
+
+  &:hover {
+    background: rgba(120, 60, 200, 0.2) !important;
+    border-color: var(--border-hover) !important;
+  }
+}
+
+/* File tree row hover — no glow, just a fill */
+body .monaco-workbench .part.sidebar .monaco-list-row,
+body .monaco-workbench .part.auxiliarybar .monaco-list-row {
+  border-radius: 5px !important;
+  transition: background 0.1s ease !important;
+
+  &:hover:not(.selected):not(.focused) {
+    background: rgba(157, 78, 221, 0.1) !important;
+  }
+}
+
+/* Sidebar tab highlight */
+body .monaco-workbench .part.auxiliarybar ul[role=tablist] .action-item,
+body .monaco-workbench .part.sidebar ul[role=tablist] .action-item {
+  &.action-item.checked .action-label::after {
+    content: '';
+    width: 110%;
+    height: 75%;
+    position: absolute;
+    left: 1px !important;
+    border-radius: 6px;
+    background: rgba(157, 78, 221, 0.22);
+    box-shadow: var(--glow-hover);
+  }
+  .active-item-indicator { display: none; }
+}
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── EDITOR AREA                                          */
+/* ─────────────────────────────────────────────────────────────── */
+
+body .monaco-workbench .part.editor {
+  --editor-width:      calc(100% - var(--spacing) * 4);
+  --editor-height:     calc(100% - var(--spacing) * 0);
+  --margin-horizontal: calc(var(--spacing) * 4);
+  width:  var(--editor-width);
+  height: var(--editor-height);
+  margin-top:    calc(var(--spacing) * 0) !important;
+  margin-bottom: calc(var(--spacing) * 0) !important;
+  margin-right:  calc(var(--margin-horizontal) / 2) !important;
+  margin-left:   calc(var(--margin-horizontal) / 2) !important;
+  border-radius: var(--border-radius) !important;
+  border: 1px solid var(--border-subtle) !important;
+
+  >.content {
+    width: calc(100%) !important;
+
+    .editor-actions {
+      position: static !important;
+      margin-top: auto !important;
+      margin-bottom: auto !important;
+    }
+
+    &.content>.grid-view-container>.monaco-grid-view>.monaco-grid-branch-node>.monaco-split-view2.horizontal>.monaco-scrollable-element>.split-view-container>.split-view-view.visible:last-of-type,
+    .monaco-split-view2.vertical>.monaco-scrollable-element>.split-view-container>.split-view-view.visible:has(> .editor-group-container):has(~ .monaco-split-view2.horizontal),
+    &.content>.grid-view-container>.monaco-grid-view>.monaco-grid-branch-node>.monaco-split-view2.vertical>.monaco-scrollable-element>.split-view-container>.split-view-view.visible {
+      .editor-group-container {
+        border-radius: var(--border-radius);
+
+        .monaco-diff-editor .editor.modified .sticky-widget:not(.peek),
+        .editor-instance>.monaco-editor .sticky-widget:not(.peek) {
+          width: calc(var(--editor-width) - 14px) !important;
+        }
+
+        .monaco-diff-editor .editor.modified .decorationsOverviewRuler,
+        .monaco-diff-editor .editor.modified .scrollbar.vertical,
+        .editor-instance>.monaco-editor .decorationsOverviewRuler,
+        .editor-instance>.monaco-editor .editor-scrollable .scrollbar.vertical {
+          left: calc(var(--editor-width) - 14px);
+        }
+
+        .monaco-editor .minimap {
+          left: unset !important;
+          right: calc(var(--margin-horizontal) + 14px - 1px) !important;
+        }
+
+        .monaco-diff-editor .diffOverview {
+          left: unset !important;
+          right: 0px !important;
+          background-color: var(--vscode-editor-background) !important;
+        }
+
+        .zone-widget .peekview-widget {
+          width: calc(100% - 14px - var(--spacing)) !important;
+          .ref-tree.inline { width: calc(100% - 14px - var(--spacing)) !important; }
+          .scrollbar.vertical, .decorationsOverviewRuler {
+            left: unset !important; right: 0px !important;
+          }
+        }
+      }
+    }
+  }
+}
+
+/* Editor + gutter transparency — stars faintly visible behind code */
+body .monaco-workbench .part.editor .monaco-editor,
+body .monaco-workbench .part.editor .monaco-editor .monaco-editor-background {
+  background-color: var(--space-editor) !important;
+}
+
+body .monaco-workbench .part.editor .monaco-editor .margin {
+  background-color: rgba(5, 2, 14, 0.78) !important;
+}
+
+/* Tab bar */
+body .monaco-workbench .part.editor {
+  .tabs-container {
+    padding: 7px !important;
+    background: rgba(3, 1, 10, 0.94) !important;
+
+    .tab {
+      border-radius: 7px !important;
+      transition: background 0.15s ease !important;
+
+      &:hover:not(.selected) {
+        background: rgba(157, 78, 221, 0.1) !important;
+      }
+    }
+
+    .tab.selected {
+      border-radius: 7px !important;
+      background: rgba(157, 78, 221, 0.2) !important;
+      outline: 1px solid var(--border-active) !important;
+      box-shadow: var(--glow-hover) !important;
+    }
+
+    .tab-border-top-container,
+    .tab-border-bottom-container { display: none !important; }
+  }
+
+  .editor-container {
+    height: calc(100% - 35px - 14px) !important;
+
+    .monaco-editor .overflow-guard .monaco-scrollable-element.editor-scrollable .invisible.scrollbar.vertical,
+    .monaco-editor .overflow-guard .monaco-scrollable-element.editor-scrollable .decorationsOverviewRuler,
+    .monaco-editor .overflow-guard .monaco-scrollable-element.editor-scrollable,
+    &:not(:has(.suggest-input-container)) .monaco-editor .overflow-guard,
+    &:not(:has(.zone-widget)) .monaco-editor {
+      height: calc(100%) !important;
+    }
+  }
+}
+
+/* ── CURRENT LINE GUTTER — prominent, like the original theme ── */
+body .monaco-workbench .part.editor .monaco-editor .margin-view-overlays .current-line-margin,
+body .monaco-workbench .part.editor .monaco-editor .margin-view-overlays .current-line-exact-margin {
+  background-color: rgba(157, 78, 221, 0.18) !important;
+  outline: 1px solid rgba(157, 78, 221, 0.25) !important;
+  border-radius: 7px !important;
+  max-height: 95% !important;
+  max-width:  77% !important;
+  margin-left: 7% !important;
+}
+
+/* ── LINE NUMBERS — dim non-active, bold+purple active line ── */
+body .monaco-workbench .part.editor .monaco-editor .margin .margin-view-overlays .line-numbers {
+  color: rgba(160, 120, 210, 0.38) !important;
+  font-size: 0.82em !important;
+}
+
+/* Active line number — large, bold, lavender */
+body .monaco-workbench .part.editor .monaco-editor .margin .margin-view-overlays .current-line-margin-number .line-numbers {
+  color: var(--space-lavender) !important;
+  font-weight: 700 !important;
+  font-size: 0.97em !important;
+}
+
+/* Selection */
+body .monaco-workbench .part.editor .monaco-editor .selected-text {
+  background: rgba(157, 78, 221, 0.22) !important;
+}
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── TERMINAL / PANEL                                     */
+/* Semi-transparent, no backdrop-filter                           */
+/* ─────────────────────────────────────────────────────────────── */
+
+body .monaco-workbench .part.panel {
+  border-radius: var(--border-radius) !important;
+  background: var(--space-panel) !important;
+  border: 1px solid var(--border-subtle) !important;
+
+  &.bottom {
+    margin-top:    calc(var(--spacing) * 2) !important;
+    margin-bottom: calc(var(--spacing) * 0) !important;
+    margin-right:  calc(var(--spacing) * 2) !important;
+    margin-left:   calc(var(--spacing) * 2) !important;
+    width:  calc(100% - var(--spacing) * 4) !important;
+    height: calc(100% - var(--spacing) * 2) !important;
+
+    &:has(.composite.title.has-composite-bar>.global-actions>.monaco-toolbar>.monaco-action-bar>.actions-container>.action-item.menu-entry>.action-label.checked.codicon-panel-restore) {
+      margin-top: calc(var(--spacing) * 0) !important;
+      height: calc(100% - var(--spacing) * 0) !important;
+    }
+  }
+
+  &.top {
+    margin-top:    calc(var(--spacing) * 0) !important;
+    margin-bottom: calc(var(--spacing) * 2) !important;
+    margin-right:  calc(var(--spacing) * 2) !important;
+    margin-left:   calc(var(--spacing) * 2) !important;
+    width:  calc(100% - var(--spacing) * 4) !important;
+    height: calc(100% - var(--spacing) * 2) !important;
+  }
+
+  &.left {
+    margin-left: calc(var(--spacing) * 2) !important;
+    width: calc(100% - var(--spacing) * 2) !important;
+  }
+
+  &.right {
+    margin-right: calc(var(--spacing) * 2) !important;
+    width: calc(100% - var(--spacing) * 2) !important;
+  }
+
+  .pane-body {
+    .monaco-list-row { width: calc(100% - 10px); margin-left: 5px; }
+    &.integrated-terminal .tabs-container {
+      &:not(.has-text) .monaco-list-row { background: none !important; }
+      .monaco-list-row .terminal-tabs-entry.is-active::before { display: none !important; }
+    }
+  }
+}
+
+/* Panel active tab */
+body .monaco-workbench .part.panel .action-item.checked {
+  height: 70%;
+  border-radius: 6px !important;
+  background: rgba(157, 78, 221, 0.18) !important;
+  outline: 1px solid var(--border-active) !important;
+  box-shadow: var(--glow-hover) !important;
+  .active-item-indicator { display: none !important; }
+}
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── STATUS BAR                                           */
+/* ─────────────────────────────────────────────────────────────── */
+
+body .monaco-workbench .part.statusbar {
+  background: linear-gradient(90deg,
+    #2d0a60 0%, #4a1090 35%, #6c3cb0 65%, #3a0e7a 100%) !important;
+  background-size: 250% 100% !important;
+  animation: statusGradient 14s ease-in-out infinite !important;
+
+  .statusbar-item:hover {
+    background: rgba(255, 255, 255, 0.1) !important;
+  }
+}
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── COMMAND PALETTE — backdrop-filter IS safe here      */
+/* It's a fixed overlay at the top level, not a panel child      */
+/* ─────────────────────────────────────────────────────────────── */
+
+body .monaco-workbench .quick-input-widget {
+  border-radius: 16px !important;
+  background: rgba(8, 3, 22, 0.88) !important;
+  backdrop-filter: blur(24px) saturate(1.6) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.6) !important;
+  border: 1px solid var(--border-active) !important;
+  box-shadow: var(--glow-selected), 0 30px 70px rgba(0,0,0,0.7) !important;
+  overflow: hidden !important;
+}
+
+body .monaco-workbench .quick-input-widget .quick-input-header {
+  background: rgba(157, 78, 221, 0.07) !important;
+  border-bottom: 1px solid var(--border-subtle) !important;
+  padding: 8px 12px !important;
+}
+
+body .monaco-workbench .quick-input-widget .quick-input-box .input {
+  background: transparent !important;
+  border: 1px solid var(--border-hover) !important;
+  border-radius: 8px !important;
+  transition: border-color 0.2s, box-shadow 0.2s !important;
+
+  &:focus-within {
+    border-color: var(--border-active) !important;
+    box-shadow: var(--glow-hover) !important;
+  }
+}
+
+body .monaco-workbench .quick-input-widget .quick-input-list .monaco-list-row {
+  border-radius: 7px !important;
+  margin: 2px 6px !important;
+  transition: background 0.12s ease !important;
+
+  &.focused, &:hover {
+    background: rgba(157, 78, 221, 0.2) !important;
+    outline: 1px solid var(--border-hover) !important;
+  }
+}
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── SUGGEST WIDGET — backdrop-filter safe here          */
+/* ─────────────────────────────────────────────────────────────── */
+
+body .monaco-workbench .editor-widget.suggest-widget {
+  border-radius: 12px !important;
+  background: rgba(8, 3, 22, 0.92) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border: 1px solid var(--border-hover) !important;
+  box-shadow: var(--glow-hover), 0 20px 50px rgba(0,0,0,0.6) !important;
+  overflow: hidden !important;
+
+  .monaco-list-rows .monaco-list-row {
+    padding-left: 10px !important;
+    border-radius: 5px !important;
+    transition: background 0.12s ease !important;
+
+    &.focused { background: rgba(157, 78, 221, 0.22) !important; }
+  }
+}
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── CONTEXT MENUS & MENUBAR DROPDOWNS                   */
+/* Explicit high z-index to always appear above panels           */
+/* ─────────────────────────────────────────────────────────────── */
+
+/* Context view container — always on top */
+body .monaco-workbench .context-view {
+  z-index: 9999 !important;
+}
+
+body .monaco-workbench .context-view .monaco-menu {
+  border-radius: 12px !important;
+  background: rgba(7, 2, 20, 0.97) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border: 1px solid var(--border-hover) !important;
+  box-shadow: var(--glow-hover), 0 20px 50px rgba(0,0,0,0.8) !important;
+  padding: 4px !important;
+  overflow: hidden !important;
+
+  .action-item .action-menu-item {
+    border-radius: 6px !important;
+    transition: background 0.12s ease !important;
+
+    &:hover, &.focused {
+      background: rgba(157, 78, 221, 0.2) !important;
+    }
+  }
+}
+
+/* Title bar menu dropdowns (File, Edit, View...) */
+body .monaco-workbench .menubar-menu-container {
+  z-index: 9999 !important;
+  border-radius: 10px !important;
+  background: rgba(7, 2, 20, 0.98) !important;
+  border: 1px solid var(--border-hover) !important;
+  box-shadow: var(--glow-hover), 0 18px 45px rgba(0,0,0,0.85) !important;
+  overflow: hidden !important;
+
+  .action-item {
+    &:hover > .action-menu-item,
+    &.focused > .action-menu-item {
+      background: rgba(157, 78, 221, 0.2) !important;
+      border-radius: 5px !important;
+    }
+  }
+}
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── NOTIFICATIONS                                        */
+/* ─────────────────────────────────────────────────────────────── */
+
+body .monaco-workbench .notifications-center,
+body .monaco-workbench .notifications-toasts .notification-toast {
+  border-radius: 12px !important;
+  background: rgba(7, 2, 20, 0.97) !important;
+  border: 1px solid var(--border-hover) !important;
+  box-shadow: var(--glow-hover) !important;
+}
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── SCROLLBARS                                           */
+/* ─────────────────────────────────────────────────────────────── */
+
+.scrollbar.vertical {
+  .slider {
+    border-radius: 200px !important;
+    background: rgba(157, 78, 221, 0.32) !important;
+    min-width: 3px !important;
+    width: 30% !important;
+    left: 40% !important;
+    transition: width 0.2s, left 0.2s, background 0.2s !important;
+  }
+  &:hover .slider {
+    width: 55% !important;
+    left: 25% !important;
+    background: rgba(157, 78, 221, 0.58) !important;
+  }
+  &:active .slider { cursor: grabbing !important; }
+}
+
+.scrollbar.horizontal {
+  .slider {
+    border-radius: 200px !important;
+    background: rgba(157, 78, 221, 0.32) !important;
+    height: 30% !important;
+    top: 40% !important;
+    transition: height 0.2s, top 0.2s, background 0.2s !important;
+  }
+  &:hover .slider {
+    height: 55% !important;
+    top: 25% !important;
+    background: rgba(157, 78, 221, 0.58) !important;
+  }
+}
+
+.part.sidebar .pane-body .scrollbar.vertical .slider  { left: 55% !important; }
+.part.sidebar .pane-body .scrollbar.vertical:hover .slider { left: 35% !important; }
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── HIGHLIGHT ACTIVE — selections & indicators          */
+/* ─────────────────────────────────────────────────────────────── */
+
+/* Extension editor nav bar */
+.extension-editor>.body>.navbar>.monaco-action-bar>.actions-container>.action-item>.action-label.checked::after {
+  content: '';
+  width: 95%;
+  height: 75%;
+  position: absolute;
+  top: 3px !important;
+  left: 2px !important;
+  border-radius: 6px;
+  background: rgba(157, 78, 221, 0.22);
+  box-shadow: var(--glow-hover) !important;
+}
+
+/* List row selection indicator */
+body .monaco-workbench {
+  .monaco-list-rows .monaco-list-row {
+    &.selected::before, &.focused::before {
+      position: absolute;
+      content: '';
+      top: 20% !important;
+      height: 60% !important;
+      width: 3px !important;
+      border-radius: 100px !important;
+      background: linear-gradient(180deg, var(--space-violet), var(--space-indigo)) !important;
+      border: none !important;
+    }
+  }
+
+  .notifications-center .monaco-list-rows .monaco-list-row::before,
+  .notifications-toasts .monaco-list-rows .monaco-list-row::before {
+    top: 0% !important; height: 100% !important;
+  }
+
+  .part.panel .pane-body .monaco-list-rows .monaco-list-row::before,
+  .part.auxiliarybar .pane-body .monaco-list-rows .monaco-list-row::before,
+  .part.sidebar .pane-body .monaco-list-rows .monaco-list-row::before {
+    left: 7px !important; width: 3.5px !important;
+  }
+
+  .quick-input-widget .quick-input-list .monaco-list-rows .monaco-list-row::before {
+    left: 4px !important;
+  }
+
+  .settings-editor .settings-body {
+    .settings-toc-container .settings-toc-wrapper .monaco-list-rows .monaco-list-row::before {
+      left: 7px !important; width: 3.5px !important;
+    }
+    .settings-tree-container .monaco-list-rows .monaco-list-row::before {
+      display: none !important;
+    }
+  }
+
+  .editor-widget.suggest-widget .monaco-list-rows .monaco-list-row {
+    padding-left: 10px !important;
+    &::before { left: 6px !important; }
+  }
+}
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── MINIMAP                                              */
+/* ─────────────────────────────────────────────────────────────── */
+
+body .monaco-workbench .part.editor .monaco-editor .minimap {
+  opacity: 0.45 !important;
+  transition: opacity 0.3s ease !important;
+  &:hover { opacity: 0.9 !important; }
+}
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── FX ELEMENTS (starfield canvas, shooting stars,      */
+/*            ripple — all injected by JS)                        */
+/* ─────────────────────────────────────────────────────────────── */
+
+#space-starfield {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  opacity: 0.82 !important;
+}
+
+.space-shooting-star {
+  position: fixed;
+  height: 1.5px;
+  width: 2px;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(199, 125, 255, 0.85) 50%,
+    rgba(200, 215, 255, 0.6) 100%);
+  border-radius: 100px;
+  pointer-events: none;
+  z-index: 2;
+  transform-origin: left center;
+  animation: shootingStar 0.95s ease-out forwards;
+}
+
+.space-ripple {
+  position: fixed;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  margin-top: -9px;
+  pointer-events: none;
+  z-index: 9999;
+  background: radial-gradient(circle,
+    rgba(199, 125, 255, 0.55) 0%,
+    rgba(157, 78, 221, 0.25) 45%,
+    transparent 70%);
+  animation: rippleExpand 0.5s ease-out forwards;
+}
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── CURSOR / WINDSURF APP-SPECIFIC                      */
+/* ─────────────────────────────────────────────────────────────── */
+
+body .monaco-workbench.Cursor {
+  .part.auxiliarybar.basepanel.pane-composite-part .content .composite.auxiliarybar .monaco-pane-view .pane-body .composer-bar,
+  #workbench\.parts\.auxiliarybar>div.composite.has-composite-bar.header-or-footer.header,
+  #workbench\.parts\.auxiliarybar>div.composite.title.has-composite-bar {
+    border-radius: var(--border-radius) !important;
+  }
+
+  #workbench\.parts\.auxiliarybar>div.composite.has-composite-bar.header-or-footer.header>div.composite-bar-container>div>div>ul>li,
+  #workbench\.parts\.auxiliarybar>div.composite.title.has-composite-bar>div.composite-bar-container>div>div>ul>li {
+    border-radius: 6px;
+    background: rgba(157, 78, 221, 0.18);
+    .action-label::after { display: none !important; }
+  }
+
+  .part.editor>.content .split-view-view.visible:last-of-type .editor-group-container {
+    width: 100% !important;
+  }
+}
+
+body .monaco-workbench.Windsurf {
+  iframe#windsurf\.cascadePanel { border-radius: var(--border-radius) !important; }
+
+  #workbench\.parts\.editor .content .monaco-scrollable-element .split-view-container .editor-container .windsurf-settings-editor {
+    padding-left: calc(var(--spacing) * 4) !important;
+
+    .windsurf-settings-sidebar .windsurf-settings-nav-item {
+      &.selected {
+        border-radius: 7px !important;
+        background: rgba(157, 78, 221, 0.2) !important;
+        border: 1px solid var(--border-active) !important;
+        color: var(--space-lavender) !important;
+        box-shadow: var(--glow-hover) !important;
+      }
+      &:hover:not(.selected) {
+        background: none !important;
+        color: var(--space-lavender) !important;
+      }
+    }
+  }
+
+  .part.editor>.content .split-view-view.visible:last-of-type .editor-group-container {
+    width: 100% !important;
+  }
+}
+
+/* #endregion */

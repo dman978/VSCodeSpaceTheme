@@ -1,0 +1,184 @@
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── SPACE VARIABLES & KEYFRAMES                          */
+/* ─────────────────────────────────────────────────────────────── */
+
+:root {
+  /* ── palette ── */
+  --space-void:        #04010f;   /* deepest background          */
+  --space-deep:        #080418;   /* panel backgrounds           */
+  --space-mid:         #0d0628;   /* secondary panels            */
+  --space-surface:     #120840;   /* elevated surfaces           */
+  --space-glass:       rgba(18, 8, 64, 0.55);   /* glassy panels */
+  --space-glass-light: rgba(140, 80, 255, 0.07);
+
+  /* ── accent purples ── */
+  --space-violet:      #9d4edd;
+  --space-purple:      #7b2fbe;
+  --space-lavender:    #c77dff;
+  --space-pink:        #e040fb;
+  --space-blue-purple: #6c63ff;
+  --space-ice:         #a0c4ff;
+  --space-nebula-1:    #4a0e8f;
+  --space-nebula-2:    #7b2fbe;
+  --space-nebula-3:    #240046;
+
+  /* ── glow ── */
+  --glow-sm:  0 0 8px  rgba(157, 78, 221, 0.55);
+  --glow-md:  0 0 18px rgba(157, 78, 221, 0.45), 0 0 40px rgba(157, 78, 221, 0.2);
+  --glow-lg:  0 0 30px rgba(157, 78, 221, 0.6),  0 0 70px rgba(157, 78, 221, 0.25);
+  --glow-pink:0 0 14px rgba(224, 64, 251, 0.5);
+
+  /* ── override the original theme vars ── */
+  --font-family:      'JetBrains Mono';
+  --border-radius:    14px;
+  --spacing:          5px;
+  --spacing-color:    #04010f;
+  --accent-color:     #9d4edd;    /* replaces the green accent */
+  --filetree-icon-scale: 110%;
+  --filetree-label-scale: 110%;
+
+  /* ── glass blur ── */
+  --glass-blur: blur(18px) saturate(1.6);
+}
+
+/* ── Animated nebula gradient that rotates behind everything ── */
+
+@keyframes tabGlow {
+  0%, 100% { box-shadow: 0 0 8px rgba(157,78,221,0.3),  rgba(0,0,0,0.4) 0px 15px 20px -5px; }
+  50%       { box-shadow: 0 0 18px rgba(157,78,221,0.55), rgba(0,0,0,0.4) 0px 15px 20px -5px; }
+}
+
+@keyframes gradientShift {
+  0%   { background-position: 0% 50%;   }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%;   }
+}
+
+/* #endregion */
+
+/* gutter active line number animation */
+.line-numbers.active-line-number,
+.current-line.current-line-margin .line-numbers {
+  transform: scale(1.25) translateX(-3px);
+  animation: .2s ease-out scaleSize;
+}
+
+@keyframes scaleSize {
+  0% {
+    transform: scale(.75)
+  }
+
+  100% {
+    transform: scale(1.35) translateX(-3px);
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── HOVER GLOW on interactive items                     */
+/* ─────────────────────────────────────────────────────────────── */
+
+body .monaco-workbench .action-item > .action-label,
+body .monaco-workbench .codicon {
+  transition: filter 0.2s ease !important;
+}
+
+body .monaco-workbench .action-item:hover > .action-label,
+body .monaco-workbench .action-item:hover > .codicon {
+  filter: drop-shadow(0 0 5px rgba(199, 125, 255, 0.6)) !important;
+}
+
+/* #endregion */
+
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── EDITOR AREA                                          */
+/* ─────────────────────────────────────────────────────────────── */
+
+body .monaco-workbench .part.editor {
+
+  position: relative;
+  z-index: 10;
+
+  background: rgba(8, 4, 24, 0.75) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+
+}
+
+/* Editor tabs — glassy with purple glow on active */
+body .monaco-workbench .part.editor {
+  .tabs-container {
+
+
+    .tab {
+      border-radius: 7px !important;
+      transition: background 0.2s ease, box-shadow 0.2s ease !important;
+
+      &:hover:not(.selected) {
+        background: rgba(157, 78, 221, 0.12) !important;
+        box-shadow: var(--glow-sm) !important;
+      }
+    }
+
+    .tab.selected {
+      border-radius: 7px !important;
+      background: linear-gradient(135deg,
+        rgba(157,78,221,0.28) 0%,
+        rgba(108,99,255,0.18) 100%) !important;
+      outline: 1px solid rgba(157, 78, 221, 0.3) !important;
+      box-shadow: var(--glow-md), rgba(0,0,0,0.4) 0px 15px 20px -5px !important;
+      animation: tabGlow 3s ease-in-out 3;
+    }
+
+    .tab-border-top-container,
+    .tab-border-bottom-container { display: none !important; }
+  }
+
+  .editor-container {
+    height: calc(100% - 35px - 14px) !important;
+
+    .monaco-editor .overflow-guard .monaco-scrollable-element.editor-scrollable .invisible.scrollbar.vertical,
+    .monaco-editor .overflow-guard .monaco-scrollable-element.editor-scrollable .decorationsOverviewRuler,
+    .monaco-editor .overflow-guard .monaco-scrollable-element.editor-scrollable,
+    &:not(:has(.suggest-input-container)) .monaco-editor .overflow-guard,
+    &:not(:has(.zone-widget)) .monaco-editor {
+      height: calc(100%) !important;
+    }
+  }
+}
+
+/* Current line gutter highlight */
+body .monaco-workbench .part.editor .monaco-editor .margin-view-overlays .current-line-margin,
+body .monaco-workbench .part.editor .monaco-editor .margin-view-overlays .current-line-exact-margin {
+  background: linear-gradient(90deg,
+    rgba(157,78,221,0.18) 0%,
+    rgba(108,99,255,0.1)  100%) !important;
+  outline: 1px solid rgba(157, 78, 221, 0.2) !important;
+  box-shadow: var(--glow-sm), rgba(0,0,0,0.3) 0px 10px 15px -5px !important;
+  border-radius: 7px !important;
+  max-height: 95% !important;
+  max-width:  77% !important;
+  margin-left: 7% !important;
+}
+
+/* Selection highlight */
+body .monaco-workbench .part.editor .monaco-editor .selected-text {
+  background: rgba(157, 78, 221, 0.22) !important;
+}
+
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── STARFIELD CANVAS (injected by JS)                   */
+/* ─────────────────────────────────────────────────────────────── */
+
+#space-starfield {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 1 !important;
+  pointer-events: none !important;
+  opacity: 0.75 !important;
+}
+/* #endregion */
