@@ -191,3 +191,284 @@ body .monaco-workbench .sidebar, .monaco-workbench .auxiliarybar {
   color: rgba(255, 255, 255, 0.85) !important;
 }
 /* #endregion */
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── SIDEBAR — deep glass panel                          */
+/* ─────────────────────────────────────────────────────────────── */
+
+/* body .monaco-workbench .part.sidebar,
+  body .monaco-workbench .part.auxiliarybar {
+  position: relative;
+  z-index: 10;
+  border-radius: var(--border-radius) !important;
+  background: var(--space-glass) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+  border: 1px solid rgba(157, 78, 221, 0.15) !important;
+  box-shadow: var(--glow-sm), inset 0 1px 0 rgba(255,255,255,0.04) !important;
+  transition: box-shadow 0.4s ease !important;
+
+  &.left {
+    margin-top:    calc(var(--spacing) * 0) !important;
+    margin-bottom: calc(var(--spacing) * 0) !important;
+    margin-right:  calc(var(--spacing) * 0) !important;
+    margin-left:   calc(var(--spacing) * 2) !important;
+    width:  calc(100% - var(--spacing) * 2) !important;
+    height: calc(100% - var(--spacing) * 0) !important;
+  }
+
+  &.right {
+    margin-top:    calc(var(--spacing) * 0) !important;
+    margin-bottom: calc(var(--spacing) * 0) !important;
+    margin-right:  calc(var(--spacing) * 2) !important;
+    margin-left:   calc(var(--spacing) * 0) !important;
+    width:  calc(100% - var(--spacing) * 2) !important;
+    height: calc(100% - var(--spacing) * 0) !important;
+  }
+
+  * { max-width: 100%; }
+
+  .search-view .search-widget .replace-container {
+    width: calc(100% - var(--spacing) * 2 - 20px) !important;
+  }
+
+  .integrated-terminal .tabs-container {
+    width: calc(100% - var(--spacing) * 2) !important;
+    &:not(.has-text) .monaco-list-row { background: none !important; }
+    .monaco-list-row .terminal-tabs-entry.is-active::before { display: none !important; }
+  }
+}  */
+
+/* Sidebar section headers — glowing accent strip */
+/* body .monaco-workbench .part.sidebar .pane-header.expanded,
+body .monaco-workbench .part.auxiliarybar .pane-header.expanded {
+  background: linear-gradient(90deg,
+    rgba(157,78,221,0.18) 0%,
+    rgba(108,99,255,0.1)  100%) !important;
+  border: 1px solid rgba(157, 78, 221, 0.2) !important;
+  border-radius: 7px !important;
+  box-shadow: var(--glow-sm), rgba(0,0,0,0.3) 0px 10px 15px -5px !important;
+  transition: box-shadow 0.3s ease, background 0.3s ease !important;
+
+  &:hover {
+    background: linear-gradient(90deg,
+      rgba(157,78,221,0.28) 0%,
+      rgba(108,99,255,0.18) 100%) !important;
+    box-shadow: var(--glow-md) !important;
+  }
+} */
+
+/* Sidebar tab highlight */
+body .monaco-workbench .part.auxiliarybar ul[role=tablist] .action-item,
+body .monaco-workbench .part.sidebar ul[role=tablist] .action-item {
+  &.action-item.checked .action-label::after {
+    content: '';
+    width: 110%;
+    height: 75%;
+    position: absolute;
+    left: 1px !important;
+    border-radius: 6px;
+    background: linear-gradient(135deg,
+      rgba(157,78,221,0.32) 0%,
+      rgba(108,99,255,0.22) 100%);
+    box-shadow: var(--glow-sm) !important;
+    animation: orbitPulse 3.5s ease-in-out 3;
+  }
+
+  .active-item-indicator { display: none; }
+}
+
+/* File tree rows hover */
+body .monaco-workbench .part.sidebar .monaco-list-row,
+body .monaco-workbench .part.auxiliarybar .monaco-list-row {
+  border-radius: 6px !important;
+  transition: background 0.15s ease, box-shadow 0.15s ease !important;
+
+  &:hover:not(.selected):not(.focused) {
+    background: rgba(157, 78, 221, 0.1) !important;
+    box-shadow: inset 2px 0 0 rgba(157, 78, 221, 0.5) !important;
+  }
+}
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── ACTIVITY BAR — glassy with nebula glow              */
+/* ─────────────────────────────────────────────────────────────── */
+
+  body .monaco-workbench .part.activitybar {
+  /* position: relative;
+  z-index: 10; */
+  /*background: var(--space-glass) !important;*/
+  /* backdrop-filter: var(--glass-blur) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important; */
+  border: 1px solid rgba(157, 78, 221, 0.18) !important;
+  /* box-shadow: var(--glow-sm), inset 0 1px 0 rgba(255,255,255,0.05) !important;
+  transition: box-shadow 0.4s ease !important;
+
+  &:hover {
+    box-shadow: var(--glow-md), inset 0 1px 0 rgba(255,255,255,0.07) !important;
+  } */
+} 
+
+/* Active icon highlight — glowing pill */
+body .monaco-workbench .part.activitybar ul[role=tablist] {
+  .action-item.checked .action-label::after {
+    width: 80%;
+    height: 80%;
+    position: absolute;
+    border-radius: 8px;
+    content: '';
+    background: linear-gradient(135deg,
+      rgba(157,78,221,0.35) 0%,
+      rgba(108,99,255,0.25) 100%);
+    box-shadow: var(--glow-md) !important;
+    animation: orbitPulse 3s ease-in-out 3;
+  }
+
+  .action-item:hover:not(.checked) .action-label {
+    filter: drop-shadow(0 0 6px rgba(199, 125, 255, 0.7));
+    transition: filter 0.2s ease;
+  }
+}
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── SCROLLBARS                                           */
+/* ─────────────────────────────────────────────────────────────── */
+
+.scrollbar.vertical .slider {
+  border-radius: 200px !important;
+  background: linear-gradient(180deg,
+    rgba(157,78,221,0.5) 0%,
+    rgba(108,99,255,0.4) 100%) !important;
+  max-width: 100% !important;
+  min-width: 3px !important;
+  width: 30% !important;
+  cursor: grab !important;
+  left: 40% !important;
+  transition: width 0.2s ease, left 0.2s ease !important;
+}
+
+.scrollbar.vertical:hover .slider {
+  border-radius: 400px !important;
+  width: 60% !important;
+  left: 25% !important;
+  cursor: grab !important;
+  box-shadow: var(--glow-sm) !important;
+}
+
+.scrollbar.vertical:active .slider {
+  cursor: grabbing !important;
+}
+
+.scrollbar.horizontal .slider {
+  border-radius: 200px !important;
+  background: linear-gradient(90deg,
+    rgba(157,78,221,0.5) 0%,
+    rgba(108,99,255,0.4) 100%) !important;
+  height: 30% !important;
+  top:    40% !important;
+  transition: height 0.2s ease, top 0.2s ease !important;
+}
+
+.scrollbar.horizontal:hover .slider {
+  height: 60% !important;
+  top: 25% !important;
+  box-shadow: var(--glow-sm) !important;
+}
+
+.part.sidebar .pane-body .scrollbar.vertical .slider  { left: 60% !important; }
+.part.sidebar .pane-body .scrollbar.vertical:hover .slider { left: 40% !important; }
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── LIST ROW SELECTION INDICATOR                         */
+/* ─────────────────────────────────────────────────────────────── */
+
+body .monaco-workbench {
+  .monaco-list-rows .monaco-list-row {
+    &.selected::before,
+    &.focused::before {
+      position: absolute;
+      content: '';
+      top: 20% !important;
+      height: 60% !important;
+      width: 3px !important;
+      border-radius: 100px !important;
+      background: linear-gradient(180deg, var(--space-violet), var(--space-blue-purple)) !important;
+      box-shadow: var(--glow-sm) !important;
+      border: none !important;
+    }
+  }
+
+  .notifications-center .monaco-list-rows .monaco-list-row::before,
+  .notifications-toasts .monaco-list-rows .monaco-list-row::before {
+    top: 0% !important;
+    height: 100% !important;
+  }
+
+  .part.panel .pane-body .monaco-list-rows .monaco-list-row::before,
+  .part.auxiliarybar .pane-body .monaco-list-rows .monaco-list-row::before,
+  .part.sidebar .pane-body .monaco-list-rows .monaco-list-row::before {
+    left: 7px !important;
+    width: 3.5px !important;
+  }
+
+  .quick-input-widget .quick-input-list .monaco-list-rows .monaco-list-row::before {
+    left: 4px !important;
+  }
+
+  .settings-editor .settings-body {
+    .settings-toc-container .settings-toc-wrapper .monaco-list-rows .monaco-list-row::before {
+      left: 7px !important;
+      width: 3.5px !important;
+    }
+    .settings-tree-container .monaco-list-rows .monaco-list-row::before {
+      display: none !important;
+    }
+  }
+
+  .editor-widget.suggest-widget .monaco-list-rows .monaco-list-row {
+    padding-left: 10px !important;
+    &::before { left: 6px !important; }
+  }
+}
+
+/* #endregion */
+
+/* ─────────────────────────────────────────────────────────────── */
+/* #region ── BUTTONS & INPUTS — space styled                     */
+/* ─────────────────────────────────────────────────────────────── */
+
+body .monaco-workbench .monaco-button {
+  border-radius: 8px !important;
+  transition: box-shadow 0.2s ease, background 0.2s ease, transform 0.15s ease !important;
+
+  &:hover {
+    box-shadow: var(--glow-sm) !important;
+    transform: translateY(-1px) !important;
+  }
+
+  &:active {
+    transform: translateY(0px) scale(0.97) !important;
+  }
+}
+
+body .monaco-workbench .monaco-inputbox {
+  border-radius: 8px !important;
+  border-color: rgba(157, 78, 221, 0.3) !important;
+  transition: border-color 0.2s, box-shadow 0.2s !important;
+
+  &.synthetic-focus, &:focus-within {
+    border-color: rgba(157, 78, 221, 0.6) !important;
+    box-shadow: var(--glow-sm) !important;
+  }
+}
+
+/* #endregion */
+
